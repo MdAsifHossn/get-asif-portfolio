@@ -40,7 +40,7 @@ const jsonLd = {
   "@context": "https://schema.org", "@type": "Person", name: "Md. Asif Hossain", url: siteUrl,
   jobTitle: "Web Developer", email: "mailto:mdasif.hossain1996@gmail.com",
   address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
-  sameAs: ["https://github.com/MdAsifHossn", "https://www.linkedin.com/in/mdasifin/"],
+  sameAs: ["https://github.com/MdAsifHossn", "https://www.linkedin.com/in/mdasifin/", "https://www.facebook.com/mdasif.fb/"],
   knowsAbout: ["React", "Next.js", "Vue.js", "TypeScript", "E-commerce", "Wix"],
 };
 

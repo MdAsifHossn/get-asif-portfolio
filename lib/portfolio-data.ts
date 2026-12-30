@@ -9,6 +9,7 @@ export const personalInfo = {
   email: "mdasif.hossain1996@gmail.com",
   github: "https://github.com/MdAsifHossn",
   linkedin: "https://www.linkedin.com/in/mdasifin/",
+  facebook: "https://www.facebook.com/mdasif.fb/",
   summary:
     "Ambitious and hard-working Frontend Developer adept at learning new skills. The proficiency and knowledge I have gained working in various projects will help bring applications from ideation to production. I am eagerly looking to grow professionally and am always willing to take on extra responsibilities.",
   profileImage: profilePicture.src,
@@ -342,5 +343,23 @@ export const education: Education[] = [
     startDate: "September 2018",
     endDate: "March 2023",
     gpa: "3.80 out of 4",
+  },
+  {
+    id: "2",
+    degree: "Higher Secondary Certificate (HSC), Science",
+    institution: "Government K.C. College",
+    location: "Jhenaidah, Bangladesh",
+    startDate: "",
+    endDate: "2016",
+    gpa: "",
+  },
+  {
+    id: "3",
+    degree: "Secondary School Certificate (SSC), Science",
+    institution: "Jhenaidah Government High School",
+    location: "Jhenaidah, Bangladesh",
+    startDate: "",
+    endDate: "2013",
+    gpa: "",
   },
 ];

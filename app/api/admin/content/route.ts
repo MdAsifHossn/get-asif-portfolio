@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, verifyAdminToken } from "@/lib/admin-auth";
-import { getSiteContent, saveSiteContent } from "@/lib/content-repository";
+import { getSavedContent, saveSiteContent } from "@/lib/content-repository";
 import type { SiteContent } from "@/lib/site-content";
 
 async function authorized() {
@@ -10,7 +10,7 @@ async function authorized() {
 
 export async function GET() {
   if (!await authorized()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  return NextResponse.json(await getSiteContent());
+  return NextResponse.json(await getSavedContent());
 }
 
 export async function PUT(request: NextRequest) {

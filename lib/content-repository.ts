@@ -30,12 +30,17 @@ export function mergeDefaults<T>(defaults: T, saved: unknown, legacy?: unknown):
   return saved as T;
 }
 
+/** Throws when the database can't be read. The dashboard needs this: editing the defaults and publishing would wipe the saved content. */
+export async function getSavedContent(): Promise<SiteContent> {
+  const db = await getDatabase();
+  const document = await db.collection("siteContent").findOne({ _id: DOCUMENT_ID as never });
+  if (!document?.content) return defaultSiteContent;
+  return mergeDefaults(defaultSiteContent, document.content, document.schemaVersion ? undefined : legacyContent);
+}
+
 export async function getSiteContent(): Promise<SiteContent> {
   try {
-    const db = await getDatabase();
-    const document = await db.collection("siteContent").findOne({ _id: DOCUMENT_ID as never });
-    if (!document?.content) return defaultSiteContent;
-    return mergeDefaults(defaultSiteContent, document.content, document.schemaVersion ? undefined : legacyContent);
+    return await getSavedContent();
   } catch (error) {
     console.error("Could not load CMS content; using defaults.", error);
     return defaultSiteContent;

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Code2, Compass, Github, Layers3, Linkedin } from "lucide-react";
+import { ArrowRight, Code2, Compass, Facebook, Github, Layers3, Linkedin } from "lucide-react";
 import { useSiteContent } from "@/components/site-content-provider";
 
 const icons = { compass: Compass, layers: Layers3, code: Code2 };
@@ -39,6 +39,7 @@ export default function AboutSection() {
             <Link href="/about" className="btn btn-primary">More about me<ArrowRight /></Link>
             <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-outline"><Linkedin />LinkedIn</a>
             <a href={site.github} target="_blank" rel="noopener noreferrer" className="btn btn-outline"><Github />GitHub</a>
+            {site.facebook && <a href={site.facebook} target="_blank" rel="noopener noreferrer" className="btn btn-outline"><Facebook />Facebook</a>}
           </div>
         </div>
       </div>

@@ -10,6 +10,7 @@ export const defaultSiteContent = {
     whatsapp: "8801627949479",
     github: personalInfo.github,
     linkedin: personalInfo.linkedin,
+    facebook: personalInfo.facebook,
     siteUrl: "https://getasif.netlify.app",
     availability: "Available for new projects",
     footerText: "Websites, online shops and dashboards for growing businesses.",
@@ -45,7 +46,7 @@ export const defaultSiteContent = {
     ] },
     about: {
       eyebrow: "About me", title: "Hi, I'm Asif.", accent: "I build with care.",
-      paragraph1: "I'm a web developer from Dhaka. For more than four years I've helped teams and business owners turn ideas into websites people enjoy using, across shops, education and hiring.",
+      paragraph1: "I'm a web developer based in Dhaka, and my hometown is Jhenaidah. For more than four years I've helped teams and business owners turn ideas into websites people enjoy using, across shops, education and hiring.",
       paragraph2: "I keep communication clear, build for phones first and hand over a site you can update without calling a developer.",
       values: [
         { icon: "compass", title: "Business first", text: "Every page starts from what your customer needs to do." },
@@ -56,7 +57,7 @@ export const defaultSiteContent = {
     contact: { eyebrow: "Contact", title: "Tell me about", accent: "your project", description: "Write what you need. I'll reply with a clear next step." },
   },
   pages: {
-    about: { eyebrow: "About me", title: "The person", accent: "behind the work", description: "My background, experience and how I like to work.", storyTitle: "Curious, grounded and always learning", storyParagraph1: "I started with the building blocks of the web and grew through real product work in React, Next.js, Vue, Nuxt and Wix. Today I take a website from the first sketch to launch, including the dashboard behind it.", storyParagraph2: "Outside software, I care about family, purposeful living and sustainable rural enterprise in Bangladesh. That keeps me practical: create value, build trust and think beyond the next release.", image: "/images/asif-hero-v2.jpg" },
+    about: { eyebrow: "About me", title: "The person", accent: "behind the work", description: "My background, experience and how I like to work.", storyTitle: "Curious, grounded and always learning", storyParagraph1: "I grew up in Jhenaidah and studied science there before moving on to computer science at BUBT. I started with the building blocks of the web and grew through real product work in React, Next.js, Vue, Nuxt and Wix. Today I take a website from the first sketch to launch, including the dashboard behind it.", storyParagraph2: "Outside software, I care about family, purposeful living and sustainable rural enterprise in Bangladesh. That keeps me practical: create value, build trust and think beyond the next release.", image: "/images/asif-hero-v2.jpg" },
     work: { eyebrow: "My work", title: "Websites I have", accent: "designed and built", description: "Online shops, company websites, learning platforms, apps and a 3D game.", approachEyebrow: "My approach", approachTitle: "Clear process, fewer surprises", principles: ["Understand the business and its customers", "Agree on pages, features and timeline", "Build with real content, phones first", "Test, launch and support"] },
     services: { eyebrow: "Services", title: "What I can", accent: "build for you", description: "Choose a starting point. Every project is shaped around your business." },
     contact: { eyebrow: "Contact", title: "Let's talk about", accent: "your project", description: "Send a message here, by email or on WhatsApp." },

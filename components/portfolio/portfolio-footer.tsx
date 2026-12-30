@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUp, Github, Linkedin, Mail } from "lucide-react";
+import { ArrowUp, Facebook, Github, Linkedin, Mail } from "lucide-react";
 import { useSiteContent } from "@/components/site-content-provider";
 import { usePathname } from "next/navigation";
 import LogoMark from "@/components/portfolio/logo";
@@ -21,11 +21,12 @@ export default function PortfolioFooter() {
         <div className="flex gap-2">
           <a href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="btn btn-outline h-9 w-9 px-0"><Github /></a>
           <a href={site.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="btn btn-outline h-9 w-9 px-0"><Linkedin /></a>
+          {site.facebook && <a href={site.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="btn btn-outline h-9 w-9 px-0"><Facebook /></a>}
           <a href={`mailto:${site.email}`} aria-label="Email" className="btn btn-outline h-9 w-9 px-0"><Mail /></a>
           <button type="button" onClick={() => window.scrollTo({ top: 0 })} aria-label="Back to top" className="btn btn-outline h-9 w-9 px-0"><ArrowUp /></button>
         </div>
       </div>
-      <div className="shell"><p className="border-t border-border py-4 pr-16 text-xs text-muted-foreground">© {new Date().getFullYear()} {site.name}</p></div>
+      <div className="shell"><p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border py-4 pr-16 text-xs text-muted-foreground"><span>© {new Date().getFullYear()} {site.name}</span><Link href="/privacy" className="focus-ring rounded hover:text-foreground">Privacy</Link></p></div>
     </footer>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import { FormEvent, useRef, useState } from "react";
+import Link from "next/link";
 import emailjs from "@emailjs/browser";
-import { CircleCheck, Mail, MapPin, Phone, Send } from "lucide-react";
+import { CircleCheck, Facebook, Mail, MapPin, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useSiteContent } from "@/components/site-content-provider";
 import { TechLogo } from "@/components/portfolio/tech-badge";
@@ -65,6 +66,7 @@ export default function ContactSection({ showHeading = true }: { showHeading?: b
           <ul className="space-y-3 text-sm">
             <li className="flex items-center gap-3"><span className="icon-tile h-9 w-9"><Mail /></span><a href={`mailto:${site.email}`} className="focus-ring break-all rounded font-medium hover:text-primary">{site.email}</a></li>
             {site.whatsapp && <li className="flex items-center gap-3"><span className="icon-tile h-9 w-9"><Phone /></span><span><a href={`tel:+${site.whatsapp.replace(/\D/g, "")}`} className="focus-ring rounded font-medium hover:text-primary">{site.whatsapp.replace(/\D/g, "").replace(/^880(?=1\d{9}$)/, "0")}</a><span className="block text-xs text-muted-foreground">Call or WhatsApp</span></span></li>}
+            {site.facebook && <li className="flex items-center gap-3"><span className="icon-tile h-9 w-9"><Facebook /></span><a href={site.facebook} target="_blank" rel="noopener noreferrer" className="focus-ring break-all rounded font-medium hover:text-primary">{site.facebook.replace(/^https?:\/\/(www\.)?|\/$/g, "")}</a></li>}
             <li className="flex items-center gap-3"><span className="icon-tile h-9 w-9"><MapPin /></span>{site.location}</li>
             <li className="flex items-center gap-3"><span className="icon-tile h-9 w-9"><CircleCheck /></span>{site.availability}</li>
           </ul>
@@ -83,6 +85,7 @@ export default function ContactSection({ showHeading = true }: { showHeading?: b
             <button disabled={sending} className="btn btn-primary h-11"><Send />{sending ? "Sending…" : "Send by email"}</button>
             {site.whatsapp && <button type="button" onClick={sendOnWhatsApp} className="btn btn-whatsapp h-11"><TechLogo name="WhatsApp" className="[fill:currentColor]" />Send on WhatsApp</button>}
           </div>
+          <p className="mt-3 text-xs text-muted-foreground">Your details are used only to reply to you. <Link href="/privacy" className="focus-ring rounded font-medium text-foreground underline underline-offset-2">Privacy</Link></p>
         </form>
       </div>
     </section>
