@@ -2,46 +2,94 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Check, FileText, LayoutGrid } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { ArrowUpRight, Check, FileText, LayoutGrid } from "lucide-react";
 import { useSiteContent } from "@/components/site-content-provider";
+
+/** Opens the project's own site, or the Work page when it has no public link. */
+function SlideLink({ url, label, className, hidden, children }: { url?: string; label: string; className: string; hidden?: boolean; children: ReactNode }) {
+  const shared = { className, draggable: false, "aria-label": label, tabIndex: hidden ? -1 : undefined };
+  return /^https?:\/\//.test(url || "")
+    ? <a href={url} target="_blank" rel="noopener noreferrer" {...shared}>{children}</a>
+    : <Link href="/work" {...shared}>{children}</Link>;
+}
 
 function Showcase() {
   const { projects } = useSiteContent();
   const featured = projects.filter(project => project.featured && project.imageUrl);
   const slides = (featured.length ? featured : projects).slice(0, 6);
-  const [active, setActive] = useState(0);
+  const count = slides.length;
+  // direction is the way the last change moved: 1 forward, -1 back, 0 stayed.
+  const [{ active, direction }, setPosition] = useState({ active: 0, direction: 1 });
   const [paused, setPaused] = useState(false);
+  const [drag, setDrag] = useState<number | null>(null);
+  const touch = useRef({ x: 0, down: false, moved: false });
+
+  const step = (by: number) => setPosition(now => ({ active: (now.active + by + count) % count, direction: by }));
 
   useEffect(() => {
-    if (paused || slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setInterval(() => setActive(index => (index + 1) % slides.length), 4500);
-    return () => clearInterval(timer);
-  }, [paused, slides.length]);
+    if (paused || drag !== null || count < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setTimeout(() => setPosition(now => ({ active: (now.active + 1) % count, direction: 1 })), 4500);
+    return () => clearTimeout(timer);
+  }, [paused, drag, active, count]);
+
+  function onPointerDown(event: PointerEvent) {
+    touch.current = { x: event.clientX, down: event.pointerType !== "mouse" && event.isPrimary && count > 1, moved: false };
+  }
+  function onPointerMove(event: PointerEvent) {
+    if (!touch.current.down) return;
+    const distance = event.clientX - touch.current.x;
+    if (Math.abs(distance) > 8) touch.current.moved = true;
+    if (touch.current.moved) setDrag(distance);
+  }
+  function endDrag(event: PointerEvent) {
+    if (!touch.current.down) return;
+    touch.current.down = false;
+    const distance = event.clientX - touch.current.x;
+    const swiped = event.type === "pointerup" && touch.current.moved && Math.abs(distance) > 40;
+    step(swiped ? (distance < 0 ? 1 : -1) : 0);
+    setDrag(null);
+  }
 
   const current = slides[active];
   if (!current) return null;
   const host = (current.status === "Live" && current.type !== "Mobile app" && !/chatgpt\.site/.test(current.liveUrl) && /^https?:\/\/(?:www\.)?([^/]+)/.exec(current.liveUrl || "")?.[1]) || current.title;
 
   return (
-    <div className="panel overflow-hidden shadow-[0_18px_40px_-24px_hsl(var(--foreground)/.45)]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <div className="panel select-none overflow-hidden shadow-[0_18px_40px_-24px_hsl(var(--foreground)/.45)]" 
+      // The browser keeps vertical scrolling; sideways movement comes here.
+      style={{ touchAction: "pan-y" }}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
+      onClickCapture={event => { if (touch.current.moved) { event.preventDefault(); event.stopPropagation(); touch.current.moved = false; } }}
+      onPointerEnter={event => { if (event.pointerType === "mouse") setPaused(true); }} onPointerLeave={event => { if (event.pointerType === "mouse") setPaused(false); }}
+      onFocus={event => { if (event.target.matches(":focus-visible")) setPaused(true); }} onBlur={() => setPaused(false)}>
       <div className="flex h-9 items-center gap-3 border-b border-border px-3">
         <span className="flex gap-1.5" aria-hidden="true">{[0, 1, 2].map(dot => <span key={dot} className="h-2 w-2 rounded-full bg-border" />)}</span>
         <span className="min-w-0 flex-1 truncate rounded bg-muted px-3 py-0.5 text-center text-xs text-muted-foreground">{host}</span>
       </div>
-      <div className="relative aspect-[16/10] bg-muted">
-        {slides.map((project, index) => (
-          <Image key={project.id} src={project.imageUrl} alt={index === active ? `${project.title} website` : ""} fill priority={index === 0} sizes="(max-width: 1024px) 94vw, 600px" className={`object-cover object-top transition-opacity duration-700 ${index === active ? "opacity-100" : "opacity-0"}`} />
-        ))}
-      </div>
+      <SlideLink url={current.liveUrl} label={`Open ${current.title}`} className="focus-ring relative block aspect-[16/10] overflow-hidden bg-muted">
+        {slides.map((project, index) => {
+          // Slides sit in a ring: 0 is showing, -1 is to its left, 1 to its right.
+          let offset = (index - active + count) % count;
+          if (offset > count / 2) offset -= count;
+          const near = Math.abs(offset) <= 1;
+          // The slide that just joined the far side must not fly across the picture.
+          const animated = drag === null && near && !(direction !== 0 && offset === direction);
+          return (
+            <span key={project.id} className={`absolute inset-0 ${animated ? "transition-transform duration-500 ease-out" : ""} ${near ? "" : "invisible"}`} style={{ transform: `translateX(calc(${offset * 100}% + ${drag ?? 0}px))` }}>
+              <Image src={project.imageUrl} alt={offset === 0 ? `${project.title} website` : ""} fill priority={index === 0} loading={index === 0 ? undefined : near ? "eager" : "lazy"} draggable={false} sizes="(max-width: 1024px) 94vw, 600px" className="object-cover object-top" />
+            </span>
+          );
+        })}
+      </SlideLink>
       <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-bold">{current.title}</p>
-          <p className="truncate text-xs text-muted-foreground">{current.type}</p>
-        </div>
+        <SlideLink url={current.liveUrl} label={`Open ${current.title}`} hidden className="min-w-0 flex-1">
+          <span className="flex items-center gap-1 text-sm font-bold"><span className="truncate">{current.title}</span><ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-primary" /></span>
+          <span className="block truncate text-xs text-muted-foreground">{current.type}</span>
+        </SlideLink>
         <div className="flex items-center">
           {slides.map((project, index) => (
-            <button key={project.id} type="button" onClick={() => setActive(index)} aria-label={`Show ${project.title}`} aria-current={index === active} className="focus-ring grid h-6 place-items-center rounded px-[3px]">
+            <button key={project.id} type="button" onClick={() => setPosition({ active: index, direction: index < active ? -1 : 1 })} aria-label={`Show ${project.title}`} aria-current={index === active} className="focus-ring grid h-6 place-items-center rounded px-[3px]">
               <span className={`h-1.5 rounded-full transition-all ${index === active ? "w-5 bg-primary" : "w-1.5 bg-muted-foreground/40"}`} />
             </button>
           ))}
