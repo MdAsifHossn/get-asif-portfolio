@@ -24,7 +24,7 @@ export default function AdminLoginForm() {
     <LogoMark className="h-11 w-11" />
     <h1 className="mt-4 text-xl font-bold">Portfolio admin</h1>
     <p className="mt-1 text-sm text-muted-foreground">Sign in to edit and publish your website.</p>
-    <label className="mt-5 block text-sm font-medium">Username<input name="username" required autoComplete="username" className="field mt-1.5" /></label>
+    <label className="mt-5 block text-sm font-medium">Username<input name="username" required autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="field mt-1.5" /></label>
     <label className="mt-3.5 block text-sm font-medium">Password<input name="password" required type="password" autoComplete="current-password" className="field mt-1.5" /></label>
     {error && <p role="alert" className="mt-3.5 text-sm font-medium text-destructive">{error}</p>}
     <button disabled={loading} className="btn btn-primary mt-5 h-11 w-full">{loading ? "Signing in…" : "Sign in"}</button>

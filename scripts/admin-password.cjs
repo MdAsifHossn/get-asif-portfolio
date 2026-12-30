@@ -5,13 +5,13 @@ const { hashSync } = require("bcryptjs");
 
 const file = path.join(process.cwd(), ".env.local");
 const prompt = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: process.stdin.isTTY });
-process.stdout.write("New dashboard password (at least 10 characters, typing stays hidden): ");
+process.stdout.write("New dashboard password (at least 8 characters, typing stays hidden): ");
 prompt._writeToOutput = () => {};
 prompt.once("line", password => {
   prompt.close();
   console.log();
-  if (password.length < 10 || Buffer.byteLength(password) > 72) {
-    console.error("Use between 10 and 72 characters. Nothing was changed.");
+  if (password.length < 8 || Buffer.byteLength(password) > 72) {
+    console.error("Use between 8 and 72 characters. Nothing was changed.");
     process.exitCode = 1;
     return;
   }

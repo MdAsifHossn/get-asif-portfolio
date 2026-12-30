@@ -12,7 +12,7 @@ function secret() {
 export async function verifyCredentials(username: string, password: string) {
   const expectedUser = process.env.ADMIN_USERNAME;
   const hash = process.env.ADMIN_PASSWORD_HASH;
-  if (!expectedUser || !hash || username !== expectedUser) return false;
+  if (!expectedUser || !hash || username.trim().toLowerCase() !== expectedUser.trim().toLowerCase()) return false;
   // Env files need "\$" for each dollar sign; hosts that read the value as is keep the backslash.
   return compare(password, hash.replace(/\\\$/g, "$"));
 }

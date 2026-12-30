@@ -23,8 +23,8 @@ export function TechTile({ name }: { name: string }) {
   const known = Boolean(techIcons[aliases[name] || name]);
   return (
     <li className="group/tile flex min-w-0 flex-col items-center gap-2 text-center">
-      <span className="grid h-14 w-14 place-items-center rounded-lg border border-border bg-background transition duration-300 group-hover/tile:-translate-y-1 group-hover/tile:border-primary/50">
-        {known ? <TechLogo name={name} className="h-7 w-7" /> : <span className="text-lg font-bold text-primary" aria-hidden="true">{name.charAt(0)}</span>}
+      <span className="grid h-12 w-12 place-items-center rounded-lg border border-border bg-background transition sm:h-14 sm:w-14 duration-300 group-hover/tile:-translate-y-1 group-hover/tile:border-primary/50">
+        {known ? <TechLogo name={name} className="h-6 w-6 sm:h-7 sm:w-7" /> : <span className="text-lg font-bold text-primary" aria-hidden="true">{name.charAt(0)}</span>}
       </span>
       <span className="w-full break-words text-xs font-medium leading-tight">{name}</span>
     </li>

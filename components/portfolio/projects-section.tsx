@@ -20,20 +20,21 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
   return (
     <article className="panel reveal lift group flex flex-col overflow-hidden transition-colors hover:border-primary/50">
       <button type="button" onClick={onOpen} aria-label={`${project.title} details`} className="focus-ring relative block aspect-[16/10] w-full overflow-hidden rounded-t-lg bg-muted">
-        {project.imageUrl && <Image src={project.imageUrl} alt="" fill sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 280px" className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]" />}
-        <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-2.5 py-1 text-xs font-medium"><Icon className="h-3 w-3" />{project.type || "Website"}</span>
-        {project.status && <span className={`absolute bottom-2 right-2 rounded px-2 py-1 text-xs font-semibold ${project.status === "Live" ? "bg-primary text-primary-foreground" : "bg-card/95 text-foreground"}`}>{project.status}</span>}
+        {project.imageUrl && <Image src={project.imageUrl} alt="" fill sizes="(max-width: 640px) 48vw, (max-width: 1024px) 46vw, 280px" className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]" />}
+        <span className="absolute left-2 top-2 hidden items-center sm:inline-flex gap-1.5 rounded-full bg-card/95 px-2.5 py-1 text-xs font-medium"><Icon className="h-3 w-3" />{project.type || "Website"}</span>
+        {project.status && <span className={`absolute bottom-1.5 right-1.5 rounded px-1.5 py-0.5 text-[.6875rem] sm:bottom-2 sm:right-2 sm:px-2 sm:py-1 sm:text-xs font-semibold ${project.status === "Live" ? "bg-primary text-primary-foreground" : "bg-card/95 text-foreground"}`}>{project.status}</span>}
       </button>
-      <div className="flex flex-1 flex-col p-3.5">
-        <h3 className="font-bold leading-snug">{project.title}</h3>
-        <p className="mt-1 text-[.8125rem] leading-relaxed text-muted-foreground">{project.description}</p>
-        <div className="mb-3.5 mt-3 flex flex-wrap gap-1.5">
+      <div className="flex flex-1 flex-col p-2.5 sm:p-3.5">
+        <h3 className="text-sm font-bold leading-snug sm:text-base">{project.title}</h3>
+        <p className="mb-2.5 mt-0.5 flex items-center gap-1 text-xs text-muted-foreground sm:hidden"><Icon className="h-3 w-3 shrink-0" />{project.type || "Website"}</p>
+        <p className="mt-1 hidden text-[.8125rem] leading-relaxed text-muted-foreground sm:block">{project.description}</p>
+        <div className="mb-3.5 mt-3 hidden flex-wrap gap-1.5 sm:flex">
           {tech.slice(0, 3).map(name => <TechBadge key={name} name={name} compact />)}
           {tech.length > 3 && <span className="px-1 py-0.5 text-xs font-medium text-muted-foreground" title={tech.slice(3).join(", ")}>+{tech.length - 3}</span>}
         </div>
         {isLive(project)
-          ? <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-auto h-9 w-full">{linkLabel(project)}<ArrowUpRight /></a>
-          : <button type="button" onClick={onOpen} className="btn btn-outline mt-auto h-9 w-full"><Eye />View details</button>}
+          ? <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-auto h-9 w-full gap-1.5 px-2 text-[.8125rem] sm:text-sm">{linkLabel(project)}<ArrowUpRight /></a>
+          : <button type="button" onClick={onOpen} className="btn btn-outline mt-auto h-9 w-full gap-1.5 px-2 text-[.8125rem] sm:text-sm"><Eye />View details</button>}
       </div>
     </article>
   );
@@ -66,7 +67,7 @@ export default function ProjectsSection({ showHeading = true }: { showHeading?: 
           })}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {visible.map(project => <ProjectCard key={project.id} project={project} onOpen={() => show(project)} />)}
         </div>
 
@@ -74,20 +75,25 @@ export default function ProjectsSection({ showHeading = true }: { showHeading?: 
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl gap-0 overflow-y-auto rounded-lg bg-card p-0 [&>button]:right-3 [&>button]:top-3 [&>button]:grid [&>button]:h-8 [&>button]:w-8 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:bg-card [&>button]:opacity-100">
+        {/* Only the middle part scrolls, so the close button and the links stay in reach. On phones it is a bottom sheet. */}
+        <DialogContent className="flex max-h-[88dvh] w-[calc(100%-2rem)] max-w-2xl flex-col gap-0 overflow-hidden rounded-lg bg-card p-0 max-sm:bottom-0 max-sm:left-0 max-sm:top-auto max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-2xl max-sm:border-x-0 max-sm:border-b-0 max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=closed]:slide-out-to-left-0 max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=open]:slide-in-from-left-0 [&>button]:right-3 [&>button]:top-3 [&>button]:grid [&>button]:h-10 [&>button]:w-10 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:border [&>button]:border-border [&>button]:bg-card [&>button]:opacity-100">
           {open && <>
-            <div className="relative aspect-[16/10] border-b border-border bg-muted">{open.imageUrl && <Image src={open.imageUrl} alt={`${open.title} website`} fill sizes="672px" className="object-cover object-top" />}</div>
-            <div className="p-5 sm:p-6">
-              <p className="text-sm font-semibold text-primary">{[open.type, open.status].filter(Boolean).join(" · ")}</p>
-              <DialogTitle className="mt-1 text-xl font-bold">{open.title}</DialogTitle>
-              <DialogDescription className="mt-2 text-[.9375rem] leading-relaxed text-muted-foreground">{open.longDescription || open.description}</DialogDescription>
-              <div className="mt-4 flex flex-wrap gap-2">{(open.technologies || []).map(name => <TechBadge key={name} name={name} />)}</div>
-              <div className="mt-6 flex flex-wrap gap-2.5">
-                {isLive(open)
-                  ? <a href={open.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{linkLabel(open)}<ArrowUpRight /></a>
-                  : open.status === "Private" && <span className="inline-flex h-10 items-center gap-2 text-sm text-muted-foreground"><LockKeyhole className="h-4 w-4" />Private client platform</span>}
-                <Link href="/contact" className="btn btn-outline">I want something similar</Link>
+            <div className="shrink-0 border-b border-border py-3 pl-4 pr-16 sm:pl-6">
+              <p className="text-xs font-semibold text-primary">{[open.type, open.status].filter(Boolean).join(" · ")}</p>
+              <DialogTitle className="mt-0.5 text-lg font-bold leading-snug">{open.title}</DialogTitle>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <div className="relative aspect-[16/10] border-b border-border bg-muted">{open.imageUrl && <Image src={open.imageUrl} alt={`${open.title} website`} fill sizes="672px" className="object-cover object-top" />}</div>
+              <div className="p-4 sm:p-6">
+                <DialogDescription className="text-[.9375rem] leading-relaxed text-muted-foreground">{open.longDescription || open.description}</DialogDescription>
+                <div className="mt-4 flex flex-wrap gap-2">{(open.technologies || []).map(name => <TechBadge key={name} name={name} />)}</div>
               </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2.5 border-t border-border p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-6">
+              {isLive(open)
+                ? <a href={open.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary flex-1 sm:flex-none">{linkLabel(open)}<ArrowUpRight /></a>
+                : open.status === "Private" && <span className="inline-flex h-10 items-center gap-2 text-sm text-muted-foreground"><LockKeyhole className="h-4 w-4" />Private client platform</span>}
+              <Link href="/contact" className="btn btn-outline flex-1 sm:flex-none">I want this too</Link>
             </div>
           </>}
         </DialogContent>

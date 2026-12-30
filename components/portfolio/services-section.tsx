@@ -15,11 +15,12 @@ export default function ServicesSection({ showHeading = true }: { showHeading?: 
           <div><p className="eyebrow">{page.eyebrow}</p><h2 className="title mt-1">{page.title} {page.accent}</h2></div>
           <Link href="/services" className="focus-ring inline-flex items-center gap-1.5 rounded text-sm font-semibold text-primary hover:underline">All services<ArrowRight className="h-4 w-4" /></Link>
         </div>}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {/* On the home page phones swipe through the services; the Services page lists them all. */}
+        <div className={`sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:p-0 lg:grid-cols-4 ${showHeading ? "-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 py-1 [scrollbar-width:none]" : "grid gap-4"}`}>
           {services.map((item, index) => {
             const Icon = icons[item.icon as keyof typeof icons] || Globe;
             return (
-              <article key={index} className="panel reveal lift group flex flex-col p-4">
+              <article key={index} className={`panel reveal lift group flex flex-col p-4 ${showHeading ? "w-[78%] shrink-0 snap-start sm:w-auto" : ""}`}>
                 <span className="icon-tile transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"><Icon /></span>
                 <h3 className="mt-3.5 font-bold">{item.title}</h3>
                 <p className="mt-1 text-[.8125rem] leading-relaxed text-muted-foreground">{item.text}</p>

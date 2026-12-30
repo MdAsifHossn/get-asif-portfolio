@@ -41,7 +41,7 @@ body {
 
 @layer components {
   .shell { @apply mx-auto w-full max-w-[1160px] px-4 sm:px-6; }
-  .section { @apply py-12 sm:py-16; }
+  .section { @apply py-10 sm:py-16; }
   .section-tint { background: hsl(var(--tint)); }
   .eyebrow { @apply flex items-center gap-2 text-sm font-semibold text-primary; }
   .eyebrow svg { @apply h-4 w-4; }
