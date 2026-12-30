@@ -149,7 +149,7 @@ export const projects: Project[] = [
     longDescription: "A fully native companion to the Amalnama website. It has an offline Quran with tafsir and audio, hadith collections, prayer alarms, notifications and the complete daily tracker for members, in Bangla with an English interface option.",
     technologies: ["Kotlin", "Android", "Jetpack Compose", "Firebase"],
     imageUrl: "/images/projects/amalnama-app.webp",
-    liveUrl: "https://github.com/MdAsifHossn/muhasabahapp/releases/latest",
+    liveUrl: "https://amalnama.vercel.app/",
     featured: true,
   },
   {

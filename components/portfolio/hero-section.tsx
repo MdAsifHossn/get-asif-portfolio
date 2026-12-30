@@ -53,7 +53,7 @@ function Showcase() {
 
   const current = slides[active];
   if (!current) return null;
-  const host = (current.status === "Live" && current.type !== "Mobile app" && !/chatgpt\.site/.test(current.liveUrl) && /^https?:\/\/(?:www\.)?([^/]+)/.exec(current.liveUrl || "")?.[1]) || current.title;
+  const host = (current.status === "Live" && !/chatgpt\.site/.test(current.liveUrl) && /^https?:\/\/(?:www\.)?([^/]+)/.exec(current.liveUrl || "")?.[1]) || current.title;
 
   return (
     <div className="panel select-none overflow-hidden shadow-[0_18px_40px_-24px_hsl(var(--foreground)/.45)]" 
