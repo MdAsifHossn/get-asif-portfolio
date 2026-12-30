@@ -33,6 +33,7 @@ const sectionMeta: Record<string, { label: string; description: string; icon: ty
 const choices: Record<string, string[]> = { status: ["Live", "Preview", "Demo", "In development", "Private"] };
 const suggestions: Record<string, string[]> = { type: ["E-commerce", "Business", "Marketplace", "Education", "Web app", "Mobile app", "Game"] };
 const fieldHints: Record<string, string> = {
+  rotatingStart: "Starts the heading, before the words that change",
   whatsapp: "Country code and number, for example 8801XXXXXXXXX. Leave empty to hide WhatsApp.",
   imageUrl: "A path in /public/images or a full image URL. 1280 × 800 works best.",
   featured: "Shown on the home page",

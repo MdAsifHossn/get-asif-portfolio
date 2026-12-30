@@ -14,7 +14,9 @@
   --destructive: 0 68% 46%; --destructive-foreground: 0 0% 100%;
   --border: 100 14% 85%; --input: 100 14% 80%; --ring: 161 62% 30%;
   --radius: .4rem;
+  --tab-bar: calc(3.75rem + env(safe-area-inset-bottom, 0px));
 }
+@media (min-width: 768px) { :root { --tab-bar: 0px; } }
 .dark {
   --background: 160 18% 7%; --foreground: 90 18% 93%;
   --card: 160 16% 10%; --card-foreground: 90 18% 93%;
@@ -58,6 +60,20 @@ body {
   .field { @apply focus-ring w-full rounded-lg border border-input bg-card px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground; }
 }
 
+/* Hovered cards rise a little. This uses translate, as .reveal already animates transform. */
+.lift { transition: translate .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.lift:hover { translate: 0 -4px; border-color: hsl(var(--primary) / .5); box-shadow: 0 14px 28px -18px hsl(var(--foreground) / .4); }
+
+.hero-glow { background: radial-gradient(48rem 26rem at 82% 30%, hsl(var(--tint)), transparent 70%); }
+.pulse-dot { position: relative; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.pulse-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: currentColor; animation: pulse-ring 2.2s ease-out infinite; }
+@keyframes pulse-ring { from { opacity: .6; } to { opacity: 0; transform: scale(2.8); } }
+
+/* The first screen arrives in order, once per page load. */
+.rise { animation: rise .55s cubic-bezier(.2, .7, .3, 1) both; }
+.rise-1 { animation-delay: .06s; } .rise-2 { animation-delay: .12s; } .rise-3 { animation-delay: .18s; } .rise-4 { animation-delay: .24s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
 /* Sections ease in as they enter the viewport. Without support (or JS) they are simply visible. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -68,5 +84,5 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

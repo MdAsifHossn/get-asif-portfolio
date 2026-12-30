@@ -13,7 +13,8 @@ export async function verifyCredentials(username: string, password: string) {
   const expectedUser = process.env.ADMIN_USERNAME;
   const hash = process.env.ADMIN_PASSWORD_HASH;
   if (!expectedUser || !hash || username !== expectedUser) return false;
-  return compare(password, hash);
+  // Env files need "\$" for each dollar sign; hosts that read the value as is keep the backslash.
+  return compare(password, hash.replace(/\\\$/g, "$"));
 }
 
 export async function createAdminToken() {

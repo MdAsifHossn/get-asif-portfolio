@@ -6,6 +6,7 @@ import PortfolioNavigation from "@/components/portfolio/portfolio-navigation";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import PortfolioFooter from "@/components/portfolio/portfolio-footer";
+import MobileTabBar from "@/components/portfolio/mobile-tab-bar";
 import WhatsAppButton from "@/components/portfolio/whatsapp";
 import { SiteContentProvider } from "@/components/site-content-provider";
 import { getSiteContent } from "@/lib/content-repository";
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
   keywords: ["Md. Asif Hossain", "Web Developer", "E-commerce Website", "React Developer", "Next.js Developer", "Bangladesh Web Developer"],
   authors: [{ name: "Md. Asif Hossain", url: siteUrl }],
   creator: "Md. Asif Hossain",
-  viewport: { width: "device-width", initialScale: 1 },
+  viewport: { width: "device-width", initialScale: 1, viewportFit: "cover" },
   robots: { index: true, follow: true },
   manifest: "/manifest.json",
   icons: { icon: [{ url: "/logo-mark.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "48x48" }], apple: "/apple-icon.png" },
@@ -56,7 +57,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {children}
             <PortfolioFooter />
             <WhatsAppButton />
-            <Toaster />
+            <MobileTabBar />
+            <Toaster position="top-center" />
           </ThemeProvider>
         </SiteContentProvider>
       </body>

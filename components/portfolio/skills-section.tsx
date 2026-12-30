@@ -20,7 +20,7 @@ export default function SkillsSection({ tinted = false }: { tinted?: boolean }) 
           {skills.capabilities.map((group, index) => {
             const Icon = icons[group.icon as keyof typeof icons] || Blocks;
             return (
-              <article key={index} className="grid items-center gap-5 p-4 sm:p-6 lg:grid-cols-[250px_1fr] lg:gap-8">
+              <article key={index} className="reveal grid items-center gap-5 p-4 sm:p-6 lg:grid-cols-[250px_1fr] lg:gap-8">
                 <div className="flex items-center gap-3">
                   <span className="icon-tile"><Icon /></span>
                   <div><h3 className="font-bold leading-snug">{group.title}</h3><p className="text-[.8125rem] text-muted-foreground">{group.text}</p></div>

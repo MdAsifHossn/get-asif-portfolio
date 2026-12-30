@@ -19,8 +19,8 @@ export default function ServicesSection({ showHeading = true }: { showHeading?: 
           {services.map((item, index) => {
             const Icon = icons[item.icon as keyof typeof icons] || Globe;
             return (
-              <article key={index} className="panel reveal flex flex-col p-4">
-                <span className="icon-tile"><Icon /></span>
+              <article key={index} className="panel reveal lift group flex flex-col p-4">
+                <span className="icon-tile transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"><Icon /></span>
                 <h3 className="mt-3.5 font-bold">{item.title}</h3>
                 <p className="mt-1 text-[.8125rem] leading-relaxed text-muted-foreground">{item.text}</p>
                 <ul className="mb-4 mt-3 space-y-1.5 border-t border-border pt-3">{item.items.map(point => <li key={point} className="flex items-start gap-2 text-[.8125rem]"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />{point}</li>)}</ul>

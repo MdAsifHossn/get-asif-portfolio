@@ -18,7 +18,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void
   const Icon = iconFor(project.type);
   const tech = project.technologies || [];
   return (
-    <article className="panel reveal group flex flex-col overflow-hidden transition-colors hover:border-primary/50">
+    <article className="panel reveal lift group flex flex-col overflow-hidden transition-colors hover:border-primary/50">
       <button type="button" onClick={onOpen} aria-label={`${project.title} details`} className="focus-ring relative block aspect-[16/10] w-full overflow-hidden rounded-t-lg bg-muted">
         {project.imageUrl && <Image src={project.imageUrl} alt="" fill sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 280px" className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]" />}
         <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-2.5 py-1 text-xs font-medium"><Icon className="h-3 w-3" />{project.type || "Website"}</span>

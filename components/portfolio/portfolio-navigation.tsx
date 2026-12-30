@@ -45,6 +45,7 @@ export default function PortfolioNavigation() {
 
       {open && <div className="shell flex flex-col gap-1 border-t border-border py-3 md:hidden">
         {links.map(link => <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className={`focus-ring rounded-lg px-3 py-2.5 text-sm font-medium ${pathname === link.href ? "bg-secondary text-primary" : "text-foreground hover:bg-secondary"}`}>{link.label}</Link>)}
+        <Link href="/resume" onClick={() => setOpen(false)} className={`focus-ring rounded-lg px-3 py-2.5 text-sm font-medium ${pathname === "/resume" ? "bg-secondary text-primary" : "text-foreground hover:bg-secondary"}`}>Résumé</Link>
         <Link href="/contact" onClick={() => setOpen(false)} className="btn btn-primary mt-1"><MessageSquare />Start a project</Link>
       </div>}
     </header>

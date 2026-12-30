@@ -11,7 +11,7 @@ export default function PortfolioFooter() {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
   return (
-    <footer className="border-t border-border bg-card">
+    <footer className="border-t border-border bg-card pb-[var(--tab-bar)]">
       <div className="shell flex flex-col gap-6 py-8 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-xs"><p className="flex items-center gap-2.5 font-bold"><LogoMark />{site.name}</p><p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{site.footerText}</p></div>
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-muted-foreground">

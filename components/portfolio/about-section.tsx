@@ -14,7 +14,7 @@ export function ValuesGrid() {
       {about.values.map((item, index) => {
         const Icon = icons[item.icon as keyof typeof icons] || Compass;
         return (
-          <article key={index} className="panel reveal flex gap-3 p-4">
+          <article key={index} className="panel reveal lift flex gap-3 p-4">
             <span className="icon-tile h-9 w-9"><Icon /></span>
             <div><h3 className="text-[.9375rem] font-bold">{item.title}</h3><p className="mt-0.5 text-[.8125rem] leading-relaxed text-muted-foreground">{item.text}</p></div>
           </article>

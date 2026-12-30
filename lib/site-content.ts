@@ -24,6 +24,8 @@ export const defaultSiteContent = {
       eyebrow: "Web developer in Dhaka, Bangladesh",
       title: "Websites, shops and dashboards",
       accent: "that help your business grow",
+      rotatingStart: "I build",
+      rotatingWords: ["online shops", "business websites", "admin dashboards", "learning platforms", "mobile apps"],
       description: "I design and build fast websites that look good on every phone, and a simple dashboard so you can run them yourself.",
       primaryButton: "See my work",
       secondaryButton: "View résumé",

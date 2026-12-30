@@ -51,28 +51,51 @@ function Showcase() {
   );
 }
 
+/** Shows the words one after another. They share one grid cell, so the heading never changes size. */
+function RotatingWords({ words }: { words: string[] }) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    if (words.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setActive(index => (index + 1) % words.length), 2600);
+    return () => clearInterval(timer);
+  }, [words.length]);
+  return (
+    <span className="-mb-[.12em] inline-grid overflow-hidden pb-[.12em] align-baseline text-primary">
+      {words.map((word, index) => {
+        const state = index === active ? "" : index === (active - 1 + words.length) % words.length ? "-translate-y-full opacity-0" : "translate-y-full opacity-0";
+        return <span key={word} className={`col-start-1 row-start-1 transition duration-500 ease-out ${state}`}>{word}</span>;
+      })}
+    </span>
+  );
+}
+
 export default function HeroSection() {
   const { home: { hero } } = useSiteContent();
+  const words = hero.rotatingWords.filter(Boolean);
   return (
-    <section>
+    <section className="hero-glow">
       <div className="shell grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-[1fr_1.12fr] lg:gap-12">
         <div>
-          <p className="text-sm font-semibold text-primary">{hero.eyebrow}</p>
-          <h1 className="mt-2 text-[1.75rem] font-bold leading-[1.18] tracking-tight sm:text-4xl" style={{ textWrap: "balance" } as React.CSSProperties}>
-            {hero.title} <span className="text-primary">{hero.accent}</span>
+          <p className="rise inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[.8125rem] font-semibold text-primary"><span className="pulse-dot" aria-hidden="true" />{hero.eyebrow}</p>
+          <h1 className="rise rise-1 mt-3 text-[1.75rem] font-bold leading-[1.18] tracking-tight sm:text-4xl" style={{ textWrap: "balance" } as React.CSSProperties}>
+            {words.length ? <>
+              {/* Search engines and screen readers get one steady sentence. */}
+              <span className="sr-only">{hero.title} {hero.accent}</span>
+              <span aria-hidden="true"><span className="block">{hero.rotatingStart} <RotatingWords words={words} /></span>{hero.accent}</span>
+            </> : <>{hero.title} <span className="text-primary">{hero.accent}</span></>}
           </h1>
-          <p className="lede mt-4 max-w-md sm:text-base">{hero.description}</p>
-          <div className="mt-6 flex flex-wrap gap-2.5">
+          <p className="rise rise-2 lede mt-4 max-w-md sm:text-base">{hero.description}</p>
+          <div className="rise rise-3 mt-6 flex flex-wrap gap-2.5">
             <Link href="/work" className="btn btn-primary"><LayoutGrid />{hero.primaryButton}</Link>
             {hero.resumeUrl.startsWith("/")
               ? <Link href={hero.resumeUrl} className="btn btn-outline"><FileText />{hero.secondaryButton}</Link>
               : <a href={hero.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline"><FileText />{hero.secondaryButton}</a>}
           </div>
-          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <ul className="rise rise-4 mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
             {hero.highlights.map(item => <li key={item} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" />{item}</li>)}
           </ul>
         </div>
-        <Showcase />
+        <div className="rise rise-2"><Showcase /></div>
       </div>
     </section>
   );
