@@ -1,0 +1,353 @@
+{
+  "site": {
+    "name": "Md. Asif Hossain",
+    "role": "Frontend Engineer",
+    "location": "Mirpur, Dhaka, Bangladesh",
+    "email": "mdasif.hossain1996@gmail.com",
+    "phone": "+8801627949470",
+    "github": "https://github.com/MdAsifHossn",
+    "linkedin": "https://www.linkedin.com/in/mdasifin/",
+    "siteUrl": "https://getasif.netlify.app",
+    "availability": "Available for remote collaboration",
+    "footerText": "Built with care in Dhaka."
+  },
+  "navigation": [
+    {
+      "href": "/",
+      "label": "Home"
+    },
+    {
+      "href": "/work",
+      "label": "Work"
+    },
+    {
+      "href": "/about",
+      "label": "About"
+    },
+    {
+      "href": "/services",
+      "label": "Services"
+    },
+    {
+      "href": "/contact",
+      "label": "Contact"
+    }
+  ],
+  "home": {
+    "hero": {
+      "eyebrow": "Frontend engineer · Dhaka, Bangladesh",
+      "title": "I build digital products",
+      "accent": "people enjoy using.",
+      "description": "Product-minded frontend engineer creating fast, accessible and maintainable web experiences with React, Next.js, Vue and TypeScript.",
+      "primaryButton": "View selected work",
+      "secondaryButton": "Download résumé",
+      "resumeUrl": "https://drive.google.com/uc?export=download&id=1h-lhBfqNtu0CP4HoCe3PTpY1lcIMePGX",
+      "image": "/images/asif-hero-v2.jpg"
+    },
+    "about": {
+      "eyebrow": "A little about me",
+      "title": "More than code.",
+      "accent": "I build with intent.",
+      "paragraph1": "I’m a product-minded frontend engineer who enjoys the space where design, business and engineering meet. Over the last three years, I’ve helped teams turn ambitious ideas into maintainable interfaces used in education, recruitment and commerce.",
+      "paragraph2": "My long-term vision reaches beyond software: use technology to create opportunity, then invest that growth into family, community and sustainable living in rural Bangladesh. That sense of responsibility shapes how I work—patiently, honestly and for the long run.",
+      "values": [
+        {
+          "icon": "compass",
+          "title": "Purpose before pixels",
+          "text": "I start with the real user problem, so every screen earns its place."
+        },
+        {
+          "icon": "layers",
+          "title": "Built to keep growing",
+          "text": "Clear systems and reusable components make products easier to scale and maintain."
+        },
+        {
+          "icon": "code",
+          "title": "Care in the details",
+          "text": "Accessibility, responsiveness and performance are part of the build—not a final checklist."
+        }
+      ]
+    },
+    "work": {
+      "eyebrow": "Selected work",
+      "title": "Products designed to do real work.",
+      "description": "A selection of production-minded interfaces across commerce, education and recruitment—each balancing user needs with business goals."
+    },
+    "skills": {
+      "eyebrow": "How I can help",
+      "title": "From first idea to polished release.",
+      "description": "I work best with founders and product teams who care about usability, maintainability and the small details users remember.",
+      "capabilities": [
+        {
+          "icon": "palette",
+          "title": "Interface engineering",
+          "text": "Responsive, accessible interfaces that preserve the intent of the design across every screen.",
+          "tech": [
+            "React",
+            "Next.js",
+            "Vue",
+            "Nuxt",
+            "TypeScript"
+          ]
+        },
+        {
+          "icon": "blocks",
+          "title": "Design systems",
+          "text": "Reusable component foundations that keep teams consistent and make future features faster to ship.",
+          "tech": [
+            "Tailwind CSS",
+            "SCSS",
+            "Story patterns",
+            "Atomic design"
+          ]
+        },
+        {
+          "icon": "gauge",
+          "title": "Performance & quality",
+          "text": "Thoughtful rendering, data flow and code review practices for smooth and dependable products.",
+          "tech": [
+            "TanStack Query",
+            "Axios",
+            "WebSocket",
+            "Testing"
+          ]
+        },
+        {
+          "icon": "workflow",
+          "title": "Product delivery",
+          "text": "Clear communication from rough requirements to release, with business outcomes kept in view.",
+          "tech": [
+            "Git",
+            "GitHub",
+            "Jira",
+            "ClickUp",
+            "Vercel"
+          ]
+        }
+      ]
+    },
+    "contact": {
+      "eyebrow": "Let’s work together",
+      "title": "Have a useful idea?",
+      "accent": "Let’s make it real.",
+      "description": "Tell me what you’re building, where you are in the process and what a successful outcome looks like."
+    }
+  },
+  "pages": {
+    "about": {
+      "eyebrow": "About me",
+      "title": "Engineer by craft.",
+      "accent": "Builder by nature.",
+      "description": "I care about useful products, honest collaboration and building things that remain valuable long after launch.",
+      "storyTitle": "Curious, grounded and always learning.",
+      "storyParagraph1": "I began by learning the building blocks of the web and grew through hands-on product work across React, Next.js, Vue, Nuxt and Wix. Today I’m comfortable owning a frontend from early structure to production polish.",
+      "storyParagraph2": "Outside software, I’m drawn to purposeful living, family and the potential of sustainable rural enterprise in Bangladesh. Those ambitions keep me practical: create value, build trust and think beyond the next release.",
+      "image": "/images/asif-hero-v2.jpg"
+    },
+    "work": {
+      "eyebrow": "Selected work",
+      "title": "Ideas made",
+      "accent": "useful.",
+      "description": "A closer look at product interfaces I’ve helped shape across commerce, learning and recruitment.",
+      "approachEyebrow": "My approach",
+      "approachTitle": "Clear process. Fewer surprises.",
+      "principles": [
+        "Understand the user and business goal",
+        "Shape a maintainable interface system",
+        "Build responsively with real content",
+        "Test, refine and support the release"
+      ]
+    },
+    "services": {
+      "eyebrow": "Services",
+      "title": "Good ideas deserve",
+      "accent": "solid execution.",
+      "description": "Flexible frontend support for founders, agencies and product teams—from a focused improvement to a complete interface build."
+    },
+    "contact": {
+      "eyebrow": "Contact",
+      "title": "Let’s build something",
+      "accent": "worth using.",
+      "description": "Share the goal, the challenge and where you are today. I’ll reply with a clear next step."
+    }
+  },
+  "services": [
+    {
+      "title": "Build a product frontend",
+      "text": "A responsive, production-ready frontend for a new web product or an important new feature.",
+      "items": [
+        "React or Next.js architecture",
+        "Responsive implementation",
+        "API and state integration",
+        "Launch support"
+      ]
+    },
+    {
+      "title": "Improve an existing product",
+      "text": "Focused help when an interface feels inconsistent, slow or difficult to extend.",
+      "items": [
+        "UI and codebase audit",
+        "Component refactoring",
+        "Performance improvements",
+        "Accessibility fixes"
+      ]
+    },
+    {
+      "title": "Create a design system",
+      "text": "A practical component foundation that helps designers and developers move together.",
+      "items": [
+        "Reusable component library",
+        "Tokens and responsive rules",
+        "Documentation patterns",
+        "Team handoff"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "1",
+      "title": "Custom Car Marketplace",
+      "description": "An ecommerce platform where customers can buy or search different categories of cars. Sellers and dealers can also sell their cars on the platform.",
+      "longDescription": "Custom Car Marketplace is an ecommerce platform providing a user-friendly and responsive experience for buying, searching, and selling cars. Sellers and dealers have full control over their listings, while admins manage the system effectively. Built with modern technologies for secure authentication, dynamic search, and real-time updates.",
+      "technologies": [
+        "Next.js",
+        "App Router",
+        "Redux Authentication",
+        "Axios",
+        "Tailwind CSS",
+        "WebSocket"
+      ],
+      "imageUrl": "/_next/static/media/customcars.6c37ac4f.png",
+      "liveUrl": "https://customcars.com/",
+      "category": "fullstack",
+      "featured": true
+    },
+    {
+      "id": "2",
+      "title": "King Fahad University of Petroleum and Minerals (KFULMS)",
+      "description": "A comprehensive Learning Management System designed to facilitate online education, similar to platforms like Udemy.",
+      "longDescription": "KFULMS is a full-featured Learning Management System that serves both trainees and trainers, offering a seamless, user-friendly experience. The platform includes real-time features, responsive design, and robust frontend architecture, built with React.js, Django, React Query, Tailwind CSS, Context API, and WebSocket for real-time communication.",
+      "technologies": [
+        "React.js",
+        "Django",
+        "Localization",
+        "React Query",
+        "Tailwind CSS",
+        "Context API",
+        "WebSocket"
+      ],
+      "imageUrl": "/_next/static/media/kfu.8a2fe6ca.png",
+      "liveUrl": "#",
+      "category": "fullstack",
+      "featured": true
+    },
+    {
+      "id": "3",
+      "title": "Application Tracking System (ATS)",
+      "description": "A modern Application Tracking System designed to facilitate online job searching, similar to LinkedIn.",
+      "longDescription": "ATS is a comprehensive platform connecting recruiters and applicants, offering advanced filtering, application management, and seamless communication features. Built with React.js, React Query, Tailwind CSS, Context API, and Axios to ensure performance, scalability, and a smooth user experience.",
+      "technologies": [
+        "React.js",
+        "React Query",
+        "Tailwind CSS",
+        "Context API",
+        "Axios"
+      ],
+      "imageUrl": "/_next/static/media/ats.01263ed6.png",
+      "liveUrl": "https://ats-frontend-three.vercel.app/",
+      "category": "fullstack",
+      "featured": true
+    }
+  ],
+  "experiences": [
+    {
+      "id": "1",
+      "company": "Masleap",
+      "role": "Software Developer",
+      "location": "Remote",
+      "startDate": "February 2024",
+      "endDate": "Present",
+      "description": [
+        "Worked on diverse projects using Nuxt.js, Vue.js, React.js, Next.js, and Wix ensuring efficient frontend performance and user experience.",
+        "Conducted thorough code reviews and implemented an atomic design system with reusable components, maintaining a clean and scalable codebase.",
+        "Optimized application performance, reducing load times and improving user satisfaction."
+      ],
+      "technologies": [
+        "Next.js",
+        "React.js",
+        "Nuxt.js",
+        "Vue.js",
+        "React Query",
+        "TypeScript",
+        "Wix"
+      ]
+    },
+    {
+      "id": "2",
+      "company": "EWN Bangladesh Ltd",
+      "role": "Software Developer",
+      "location": "Dhaka, Bangladesh",
+      "startDate": "February 2023",
+      "endDate": "September 2024",
+      "description": [
+        "Developed and maintained interactive web applications using React.js and modern frontend tools.",
+        "Ensured clean, maintainable, and scalable code following best UI/UX practices.",
+        "Enhanced application performance and streamlined development processes to deliver user-friendly solutions."
+      ],
+      "technologies": [
+        "React.js",
+        "Next.js",
+        "TypeScript",
+        "React Query",
+        "Tailwind CSS"
+      ]
+    },
+    {
+      "id": "3",
+      "company": "EWN Bangladesh Ltd",
+      "role": "Jr. Web Developer Intern",
+      "location": "Dhaka, Bangladesh",
+      "startDate": "September 2022",
+      "endDate": "January 2023",
+      "description": [
+        "Learned React.js, Tailwind CSS, Axios, and Tanstack Query, gaining practical experience in frontend development and improving application performance."
+      ],
+      "technologies": [
+        "React.js",
+        "Tailwind CSS",
+        "Axios",
+        "TanStack Query"
+      ]
+    },
+    {
+      "id": "4",
+      "company": "Appnap",
+      "role": "Web Development Intern",
+      "location": "Dhaka, Bangladesh",
+      "startDate": "June 2022",
+      "endDate": "August 2022",
+      "description": [
+        "Interned at Appnap, mastering HTML5, CSS3, Bootstrap, JavaScript for front-end, and working with modern frameworks like Vue.js and Nuxt.js."
+      ],
+      "technologies": [
+        "HTML5",
+        "CSS3",
+        "Bootstrap",
+        "JavaScript",
+        "Vue.js",
+        "Nuxt.js"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "1",
+      "degree": "B.Sc. in Computer Science and Engineering",
+      "institution": "Bangladesh University of Business and Technology (BUBT)",
+      "location": "Dhaka, Bangladesh",
+      "startDate": "September 2018",
+      "endDate": "March 2023",
+      "gpa": "3.80 out of 4"
+    }
+  ]
+}

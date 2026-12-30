@@ -1,23 +1,31 @@
 "use client";
 
-import { ArrowUp, Github, Linkedin } from "lucide-react";
+import Link from "next/link";
+import { ArrowUp, Github, Linkedin, Mail } from "lucide-react";
 import { useSiteContent } from "@/components/site-content-provider";
 import { usePathname } from "next/navigation";
+import LogoMark from "@/components/portfolio/logo";
 
 export default function PortfolioFooter() {
-  const { site } = useSiteContent();
+  const { site, navigation } = useSiteContent();
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return null;
   return (
-    <footer className="border-t border-border bg-card/50">
-      <div className="shell flex flex-col gap-7 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>© {new Date().getFullYear()} {site.name}. {site.footerText}</p>
-        <div className="flex items-center gap-5">
-          <a href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="focus-ring rounded transition hover:text-foreground"><Github className="h-5 w-5" /></a>
-          <a href={site.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="focus-ring rounded transition hover:text-foreground"><Linkedin className="h-5 w-5" /></a>
-          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="focus-ring ml-2 inline-flex items-center gap-2 rounded transition hover:text-foreground">Back to top <ArrowUp className="h-4 w-4" /></button>
+    <footer className="border-t border-border bg-card">
+      <div className="shell flex flex-col gap-6 py-8 sm:flex-row sm:items-start sm:justify-between">
+        <div className="max-w-xs"><p className="flex items-center gap-2.5 font-bold"><LogoMark />{site.name}</p><p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{site.footerText}</p></div>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-muted-foreground">
+          {navigation.map(link => <Link key={link.href} href={link.href} className="focus-ring rounded hover:text-foreground">{link.label}</Link>)}
+          <Link href="/resume" className="focus-ring rounded hover:text-foreground">Résumé</Link>
+        </nav>
+        <div className="flex gap-2">
+          <a href={site.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="btn btn-outline h-9 w-9 px-0"><Github /></a>
+          <a href={site.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="btn btn-outline h-9 w-9 px-0"><Linkedin /></a>
+          <a href={`mailto:${site.email}`} aria-label="Email" className="btn btn-outline h-9 w-9 px-0"><Mail /></a>
+          <button type="button" onClick={() => window.scrollTo({ top: 0 })} aria-label="Back to top" className="btn btn-outline h-9 w-9 px-0"><ArrowUp /></button>
         </div>
       </div>
+      <div className="shell"><p className="border-t border-border py-4 pr-16 text-xs text-muted-foreground">© {new Date().getFullYear()} {site.name}</p></div>
     </footer>
   );
 }

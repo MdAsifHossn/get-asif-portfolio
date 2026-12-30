@@ -1,37 +1,31 @@
 {
-  "name": "Md. Asif Hossain - Frontend Developer Portfolio",
+  "name": "Md. Asif Hossain - Web Developer",
   "short_name": "Asif Portfolio",
-  "description": "Portfolio of Md. Asif Hossain – Frontend Developer & Web Engineer specializing in React.js, Next.js, Vue.js, and Django",
+  "description": "Websites, online shops and dashboards for growing businesses",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "background_color": "#f6f7f2",
+  "theme_color": "#186851",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "48x48",
-      "type": "image/x-icon"
-    },
-    {
-      "src": "/apple-icon.png",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/apple-icon-180x180.png",
-      "sizes": "180x180",
-      "type": "image/png"
-    },
-    {
-      "src": "/og-image.jpg",
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ],
-  "categories": ["portfolio", "developer", "technology"],
+  "categories": [
+    "portfolio",
+    "developer",
+    "technology"
+  ],
   "lang": "en-US",
   "dir": "ltr",
   "scope": "/",

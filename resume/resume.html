@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!-- Source of public/Md-Asif-Hossain-Resume.pdf. After editing, run: node resume/build.cjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Md. Asif Hossain - Web Developer - Resume</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=block">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { width: 210mm; height: 297mm; overflow: hidden; background: #fff; color: #1b2421; font: 400 9.1pt/1.45 Figtree, "Segoe UI", Arial, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+  header { background: #186851; color: #fff; padding: 10mm 13mm 8mm; }
+  h1 { font-size: 23pt; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; }
+  .role { font-size: 11.5pt; font-weight: 600; color: #a9ecce; margin-top: 1mm; }
+  .contact { display: flex; flex-wrap: wrap; gap: 1mm 6mm; margin-top: 4mm; font-size: 8.8pt; font-weight: 500; }
+  .summary { padding: 6mm 13mm 0; font-size: 9.6pt; line-height: 1.5; }
+  .cols { display: grid; grid-template-columns: 1fr 54mm; gap: 9mm; padding: 5.5mm 13mm 0; }
+  h2 { font-size: 10.5pt; font-weight: 800; color: #186851; padding-bottom: 1.2mm; border-bottom: .35mm solid #cfe3da; margin-bottom: 3mm; }
+  section + section { margin-top: 5.5mm; }
+  .job + .job { margin-top: 3.4mm; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+  h3 { font-size: 9.8pt; font-weight: 700; line-height: 1.35; }
+  .date { font-size: 8.3pt; font-weight: 500; color: #55635e; white-space: nowrap; }
+  .org { font-weight: 600; color: #186851; font-size: 8.9pt; }
+  /* No positioning here: it would move the bullets to the end of the PDF text, where hiring software misreads them. */
+  .job li { display: flex; gap: 2.2mm; margin-top: .8mm; }
+  .job li::before { content: ""; flex: none; margin-top: 1.75mm; width: 1.2mm; height: 1.2mm; border-radius: 50%; background: #58b890; }
+  .proj + .proj { margin-top: 2.6mm; }
+  .proj .link { font-size: 8.3pt; font-weight: 600; color: #186851; white-space: nowrap; }
+  .proj .tech { color: #55635e; font-size: 8.2pt; font-weight: 500; }
+  .skill + .skill { margin-top: 2.8mm; }
+  .skill h3 { font-size: 8.9pt; margin-bottom: .9mm; }
+  .tags { display: flex; flex-wrap: wrap; gap: 1mm; }
+  .tags li { background: #eaf4ef; color: #17473a; border-radius: 1mm; padding: .45mm 1.7mm; font-size: 8.1pt; font-weight: 500; }
+  .side p { margin-top: .5mm; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Md. Asif Hossain</h1>
+  <p class="role">Web Developer</p>
+  <p class="contact">
+    <a href="tel:+8801627949479">+880 1627-949479</a>
+    <a href="mailto:mdasif.hossain1996@gmail.com">mdasif.hossain1996@gmail.com</a>
+    <span>Mirpur, Dhaka, Bangladesh</span>
+    <a href="https://getasif.netlify.app">getasif.netlify.app</a>
+    <a href="https://github.com/MdAsifHossn">github.com/MdAsifHossn</a>
+    <a href="https://www.linkedin.com/in/mdasifin/">linkedin.com/in/mdasifin</a>
+  </p>
+</header>
+
+<p class="summary">Web developer with more than four years of experience building online shops, business websites, learning platforms and admin dashboards. I work mainly with React, Next.js, Vue and TypeScript, and take projects from the first layout to launch, including the dashboard the owner uses every day.</p>
+
+<div class="cols">
+<main>
+  <section>
+    <h2>Experience</h2>
+    <div class="job">
+      <div class="row"><h3>Software Developer</h3><span class="date">February 2024 - Present</span></div>
+      <p class="org">Masleap, Remote</p>
+      <ul>
+        <li>Build client projects with Next.js, React, Nuxt, Vue and Wix.</li>
+        <li>Review code and maintain an atomic design system of reusable components.</li>
+        <li>Improve application performance and reduce load times.</li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="row"><h3>Software Developer</h3><span class="date">February 2023 - September 2024</span></div>
+      <p class="org">EWN Bangladesh Ltd, Dhaka</p>
+      <ul>
+        <li>Developed and maintained web applications with React and Django REST APIs.</li>
+        <li>Kept code quality high through reviews and scalable design patterns.</li>
+      </ul>
+    </div>
+    <div class="job">
+      <div class="row"><h3>Jr. Web Developer Intern</h3><span class="date">September 2022 - January 2023</span></div>
+      <p class="org">EWN Bangladesh Ltd, Dhaka</p>
+      <ul><li>Worked on frontend features with React, Tailwind CSS, Axios and TanStack Query.</li></ul>
+    </div>
+    <div class="job">
+      <div class="row"><h3>Web Development Intern</h3><span class="date">June 2022 - August 2022</span></div>
+      <p class="org">Appnap, Dhaka</p>
+      <ul><li>Trained in HTML, CSS, Bootstrap, JavaScript, Vue and Nuxt.</li></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Selected projects</h2>
+    <div class="proj">
+      <div class="row"><h3>Joint-Source Consultants</h3><a class="link" href="https://www.joint-sourceconsultants.com/">joint-sourceconsultants.com</a></div>
+      <p>Training platform with courses, quizzes, verifiable certificates and admin tools.</p>
+      <p class="tech">Astro, React, TypeScript, Wix, Tailwind CSS</p>
+    </div>
+    <div class="proj">
+      <div class="row"><h3>Rupkothar Feriwala</h3><a class="link" href="https://rupkotharferiwala.com/">rupkotharferiwala.com</a></div>
+      <p>Online shop with bKash and cash on delivery, order tracking and sales reports.</p>
+      <p class="tech">Next.js, TypeScript, Supabase, Tailwind CSS, Cloudflare</p>
+    </div>
+    <div class="proj">
+      <div class="row"><h3>CustomCars.com</h3><a class="link" href="https://www.customcars.com/">customcars.com</a></div>
+      <p>Marketplace where buyers search modified cars and dealers manage listings.</p>
+      <p class="tech">Next.js, Redux, Axios, Tailwind CSS</p>
+    </div>
+    <div class="proj">
+      <div class="row"><h3>Mataf Umrah Walk</h3><a class="link" href="https://mataf-umrah-walk.nubizsolutio-8040.chatgpt.site/">Play in browser</a></div>
+      <p>3D game for walking through Makkah and Madinah and practising Umrah.</p>
+      <p class="tech">Three.js, Next.js, React, TypeScript, Blender</p>
+    </div>
+    <div class="proj">
+      <div class="row"><h3>Amalnama, web and Android</h3><a class="link" href="https://amalnama.vercel.app/">amalnama.vercel.app</a></div>
+      <p>Daily practice tracker with Quran, hadith and prayer times, plus a native Android app.</p>
+      <p class="tech">Next.js, MongoDB, Prisma, Kotlin, Jetpack Compose, Firebase</p>
+    </div>
+    <div class="proj">
+      <div class="row"><h3>KFUPM Learning Platform</h3><span class="date">Private client platform</span></div>
+      <p>Learning management system for trainees and trainers, in Arabic and English.</p>
+      <p class="tech">React, Django, TanStack Query, Tailwind CSS</p>
+    </div>
+  </section>
+</main>
+
+<aside class="side">
+  <section>
+    <h2>Skills</h2>
+    <div class="skill"><h3>Frontend</h3><ul class="tags"><li>JavaScript</li><li>TypeScript</li><li>React</li><li>Next.js</li><li>Vue.js</li><li>Nuxt</li><li>Astro</li><li>Redux</li><li>TanStack Query</li><li>Axios</li></ul></div>
+    <div class="skill"><h3>Design, motion and 3D</h3><ul class="tags"><li>Tailwind CSS</li><li>Sass</li><li>Bootstrap</li><li>shadcn/ui</li><li>GSAP</li><li>Framer Motion</li><li>Three.js</li></ul></div>
+    <div class="skill"><h3>Backend and mobile</h3><ul class="tags"><li>MongoDB</li><li>Supabase</li><li>Prisma</li><li>Wix</li><li>Kotlin</li><li>Android</li></ul></div>
+    <div class="skill"><h3>Tools and hosting</h3><ul class="tags"><li>Git</li><li>GitHub</li><li>GitLab</li><li>Vercel</li><li>Netlify</li><li>Cloudflare</li><li>Postman</li><li>Jira</li><li>ClickUp</li></ul></div>
+  </section>
+  <section>
+    <h2>Education</h2>
+    <h3>B.Sc. in Computer Science and Engineering</h3>
+    <p>Bangladesh University of Business and Technology (BUBT), Dhaka</p>
+    <p class="date">September 2018 - March 2023</p>
+    <p><strong>CGPA 3.80</strong> out of 4</p>
+  </section>
+  <section>
+    <h2>What I deliver</h2>
+    <p>Online shops with local payments</p>
+    <p>Business and booking websites</p>
+    <p>Learning platforms</p>
+    <p>Admin dashboards and ERP</p>
+  </section>
+</aside>
+</div>
+</body>
+</html>

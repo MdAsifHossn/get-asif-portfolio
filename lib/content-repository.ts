@@ -1,15 +1,33 @@
 import { getDatabase } from "@/lib/mongodb";
+import legacyContent from "@/lib/legacy-content.json";
 import { defaultSiteContent, SiteContent } from "@/lib/site-content";
 
 const DOCUMENT_ID = "main";
+const SCHEMA_VERSION = 2;
 
-function mergeDefaults<T>(defaults: T, saved: unknown): T {
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = a as Record<string, unknown>, right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length && keys.every(key => sameValue(left[key], right[key]));
+}
+
+/**
+ * Fills gaps in the saved content with the defaults. When `legacy` is given, saved values that were
+ * never edited (still equal to the pre-redesign defaults) also move to the new defaults.
+ */
+export function mergeDefaults<T>(defaults: T, saved: unknown, legacy?: unknown): T {
+  if (saved === undefined || saved === null) return defaults;
+  if (legacy !== undefined && sameValue(saved, legacy)) return defaults;
   if (Array.isArray(defaults)) return (Array.isArray(saved) ? saved : defaults) as T;
   if (defaults && typeof defaults === "object") {
-    const source = saved && typeof saved === "object" ? saved as Record<string, unknown> : {};
-    return Object.fromEntries(Object.entries(defaults as Record<string, unknown>).map(([key, value]) => [key, mergeDefaults(value, source[key])])) as T;
+    if (typeof saved !== "object") return defaults;
+    const source = saved as Record<string, unknown>;
+    const old = (legacy && typeof legacy === "object" ? legacy : {}) as Record<string, unknown>;
+    return Object.fromEntries(Object.entries(defaults as Record<string, unknown>).map(([key, value]) => [key, mergeDefaults(value, source[key], old[key])])) as T;
   }
-  return (saved === undefined || saved === null ? defaults : saved) as T;
+  return saved as T;
 }
 
 export async function getSiteContent(): Promise<SiteContent> {
@@ -17,7 +35,7 @@ export async function getSiteContent(): Promise<SiteContent> {
     const db = await getDatabase();
     const document = await db.collection("siteContent").findOne({ _id: DOCUMENT_ID as never });
     if (!document?.content) return defaultSiteContent;
-    return mergeDefaults(defaultSiteContent, document.content) as SiteContent;
+    return mergeDefaults(defaultSiteContent, document.content, document.schemaVersion ? undefined : legacyContent);
   } catch (error) {
     console.error("Could not load CMS content; using defaults.", error);
     return defaultSiteContent;
@@ -28,7 +46,7 @@ export async function saveSiteContent(content: SiteContent) {
   const db = await getDatabase();
   await db.collection("siteContent").updateOne(
     { _id: DOCUMENT_ID as never },
-    { $set: { content, updatedAt: new Date() }, $setOnInsert: { createdAt: new Date() } },
+    { $set: { content, schemaVersion: SCHEMA_VERSION, updatedAt: new Date() }, $setOnInsert: { createdAt: new Date() } },
     { upsert: true },
   );
 }

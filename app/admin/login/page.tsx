@@ -12,7 +12,7 @@ export default async function AdminLoginPage() {
   if (await verifyAdminToken(cookies().get(ADMIN_COOKIE)?.value))
     redirect("/admin");
   return (
-    <main className="min-h-screen bg-[#07111f] px-5 pb-20 pt-32 text-white">
+    <main className="section-tint grid min-h-screen place-items-center px-4 py-12">
       <AdminLoginForm />
     </main>
   );

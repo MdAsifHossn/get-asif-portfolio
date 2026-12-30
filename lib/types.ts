@@ -12,20 +12,16 @@ export interface Experience {
 export interface Project {
   id: string;
   title: string;
+  /** Shown on the card and used as the filter, e.g. "E-commerce". */
+  type: string;
+  /** "Live", "Private" or "In development". */
+  status: string;
   description: string;
   longDescription: string;
   technologies: string[];
   imageUrl: string;
-  liveUrl?: string;
-  githubUrl?: string;
-  category: 'frontend' | 'fullstack' | 'backend' | 'other';
+  liveUrl: string;
   featured: boolean;
-}
-
-export interface Skill {
-  name: string;
-  category: 'frontend' | 'backend' | 'tools' | 'languages';
-  proficiency: number;
 }
 
 export interface Education {

@@ -1,20 +1,24 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { GraduationCap } from "lucide-react";
 import { useSiteContent } from "@/components/site-content-provider";
 
 export default function EducationSection() {
   const { education } = useSiteContent();
-  const edu = education[0];
+  if (!education.length) return null;
   return (
-    <section id="education" className="py-16 sm:py-20">
+    <section id="education" className="pb-12 sm:pb-16">
       <div className="shell">
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="grid gap-7 rounded-[1.75rem] border border-border bg-gradient-to-br from-secondary/50 to-transparent p-7 sm:p-10 lg:grid-cols-[auto_1fr_auto] lg:items-center">
-          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary"><GraduationCap className="h-7 w-7" /></span>
-          <div><p className="text-xs font-bold uppercase tracking-[.2em] text-primary">Education</p><h2 className="mt-3 font-[var(--font-manrope)] text-xl font-bold sm:text-2xl">{edu.degree}</h2><p className="mt-2 text-sm text-muted-foreground">{edu.institution} · {edu.location}</p></div>
-          <div className="lg:text-right"><p className="font-semibold">{edu.startDate} — {edu.endDate}</p><p className="mt-2 text-sm text-muted-foreground">CGPA {edu.gpa}</p></div>
-        </motion.div>
+        <h2 className="title mb-5">Education</h2>
+        <div className="space-y-4">
+          {education.map(item => (
+            <article key={item.id} className="panel reveal flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
+              <span className="icon-tile"><GraduationCap /></span>
+              <div className="flex-1"><h3 className="font-bold">{item.degree}</h3><p className="mt-0.5 text-sm text-muted-foreground">{item.institution}, {item.location}</p></div>
+              <div className="text-sm sm:text-right"><p className="font-semibold">{item.startDate} to {item.endDate}</p>{item.gpa && <p className="mt-0.5 text-muted-foreground">CGPA {item.gpa}</p>}</div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );

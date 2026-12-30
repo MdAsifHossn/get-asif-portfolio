@@ -2,57 +2,77 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowDownRight, ArrowUpRight, Github, Linkedin, MapPin } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, FileText, LayoutGrid } from "lucide-react";
 import { useSiteContent } from "@/components/site-content-provider";
 
-export default function HeroSection() {
-  const { home: { hero }, site } = useSiteContent();
+function Showcase() {
+  const { projects } = useSiteContent();
+  const featured = projects.filter(project => project.featured && project.imageUrl);
+  const slides = (featured.length ? featured : projects).slice(0, 6);
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || slides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setActive(index => (index + 1) % slides.length), 4500);
+    return () => clearInterval(timer);
+  }, [paused, slides.length]);
+
+  const current = slides[active];
+  if (!current) return null;
+  const host = (current.status === "Live" && current.type !== "Mobile app" && !/chatgpt\.site/.test(current.liveUrl) && /^https?:\/\/(?:www\.)?([^/]+)/.exec(current.liveUrl || "")?.[1]) || current.title;
+
   return (
-    <section className="hero-glow relative min-h-[760px] overflow-hidden border-b border-border/70 pt-[72px]">
-      <div className="noise pointer-events-none absolute inset-0 opacity-[0.035]" />
-      <div className="shell relative grid min-h-[calc(100svh-72px)] items-center gap-12 py-14 lg:grid-cols-[1.12fr_.88fr] lg:py-16">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="relative z-10">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-1.5 text-xs font-semibold text-emerald-300">
-            <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative h-2 w-2 rounded-full bg-emerald-400" /></span>
-            {site.availability}
-          </div>
+    <div className="panel overflow-hidden shadow-[0_18px_40px_-24px_hsl(var(--foreground)/.45)]" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      <div className="flex h-9 items-center gap-3 border-b border-border px-3">
+        <span className="flex gap-1.5" aria-hidden="true">{[0, 1, 2].map(dot => <span key={dot} className="h-2 w-2 rounded-full bg-border" />)}</span>
+        <span className="min-w-0 flex-1 truncate rounded bg-muted px-3 py-0.5 text-center text-xs text-muted-foreground">{host}</span>
+      </div>
+      <div className="relative aspect-[16/10] bg-muted">
+        {slides.map((project, index) => (
+          <Image key={project.id} src={project.imageUrl} alt={index === active ? `${project.title} website` : ""} fill priority={index === 0} sizes="(max-width: 1024px) 94vw, 600px" className={`object-cover object-top transition-opacity duration-700 ${index === active ? "opacity-100" : "opacity-0"}`} />
+        ))}
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold">{current.title}</p>
+          <p className="truncate text-xs text-muted-foreground">{current.type}</p>
+        </div>
+        <div className="flex items-center">
+          {slides.map((project, index) => (
+            <button key={project.id} type="button" onClick={() => setActive(index)} aria-label={`Show ${project.title}`} aria-current={index === active} className="focus-ring grid h-6 place-items-center rounded px-[3px]">
+              <span className={`h-1.5 rounded-full transition-all ${index === active ? "w-5 bg-primary" : "w-1.5 bg-muted-foreground/40"}`} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
-          <p className="mb-5 text-sm font-semibold uppercase tracking-[.22em] text-muted-foreground">{hero.eyebrow}</p>
-          <h1 className="max-w-[760px] font-[var(--font-manrope)] text-[clamp(3.25rem,6vw,5.8rem)] font-semibold leading-[.94] tracking-[-.06em]">
-            {hero.title}<br /> <span className="text-primary">{hero.accent}</span>
+export default function HeroSection() {
+  const { home: { hero } } = useSiteContent();
+  return (
+    <section>
+      <div className="shell grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-[1fr_1.12fr] lg:gap-12">
+        <div>
+          <p className="text-sm font-semibold text-primary">{hero.eyebrow}</p>
+          <h1 className="mt-2 text-[1.75rem] font-bold leading-[1.18] tracking-tight sm:text-4xl" style={{ textWrap: "balance" } as React.CSSProperties}>
+            {hero.title} <span className="text-primary">{hero.accent}</span>
           </h1>
-          <p className="mt-8 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-            {hero.description}
-          </p>
-
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link href="/work" className="focus-ring inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground transition hover:brightness-105">
-              {hero.primaryButton} <ArrowDownRight className="h-4 w-4" />
-            </Link>
-            <a href={hero.resumeUrl} target="_blank" rel="noopener noreferrer" className="focus-ring inline-flex items-center justify-center gap-2 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-secondary/60">
-              {hero.secondaryButton} <ArrowUpRight className="h-4 w-4" />
-            </a>
+          <p className="lede mt-4 max-w-md sm:text-base">{hero.description}</p>
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <Link href="/work" className="btn btn-primary"><LayoutGrid />{hero.primaryButton}</Link>
+            {hero.resumeUrl.startsWith("/")
+              ? <Link href={hero.resumeUrl} className="btn btn-outline"><FileText />{hero.secondaryButton}</Link>
+              : <a href={hero.resumeUrl} target="_blank" rel="noopener noreferrer" className="btn btn-outline"><FileText />{hero.secondaryButton}</a>}
           </div>
-
-          <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
-            <span className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" /> {site.location}</span>
-            <a href={site.github} target="_blank" rel="noopener noreferrer" className="focus-ring rounded transition hover:text-foreground"><Github className="h-5 w-5" aria-label="GitHub" /></a>
-            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="focus-ring rounded transition hover:text-foreground"><Linkedin className="h-5 w-5" aria-label="LinkedIn" /></a>
-          </div>
-        </motion.div>
-
-        <motion.div initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .8, delay: .15 }} className="relative mx-auto w-full max-w-[560px] lg:ml-auto">
-          <div className="absolute -inset-5 rounded-[2.5rem] bg-primary/10 blur-3xl" />
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-border bg-card shadow-2xl shadow-black/20">
-            <Image src={hero.image} alt={`Portrait of ${site.name}`} fill priority sizes="(max-width: 1024px) 90vw, 42vw" className="object-cover object-center" />
-            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/35 to-transparent" />
-          </div>
-          <div className="absolute -left-5 top-8 hidden rounded-2xl border border-border bg-card/90 p-4 shadow-xl backdrop-blur sm:block">
-            <p className="text-2xl font-bold text-primary">4+ yrs</p><p className="mt-1 text-xs text-muted-foreground">shipping products</p>
-          </div>
-          <div className="absolute -bottom-4 right-5 rounded-2xl border border-border bg-card/90 px-4 py-3 shadow-xl backdrop-blur"><p className="text-xs font-semibold">React · Next.js · Vue</p><p className="mt-1 text-[11px] text-muted-foreground">Product-minded engineering</p></div>
-        </motion.div>
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            {hero.highlights.map(item => <li key={item} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-primary" />{item}</li>)}
+          </ul>
+        </div>
+        <Showcase />
       </div>
     </section>
   );

@@ -1,52 +1,97 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { ArrowUpRight, LockKeyhole } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { AppWindow, ArrowRight, ArrowUpRight, Building2, Eye, Gamepad2, GraduationCap, LayoutGrid, LockKeyhole, Smartphone, Store, type LucideIcon } from "lucide-react";
 import { useSiteContent } from "@/components/site-content-provider";
+import TechBadge from "@/components/portfolio/tech-badge";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import type { Project } from "@/lib/types";
 
-const labels = ["Marketplace", "Learning platform", "Recruitment product"];
+const typeIcons: Record<string, LucideIcon> = { "E-commerce": Store, Marketplace: Store, Education: GraduationCap, Business: Building2, "Web app": AppWindow, "Mobile app": Smartphone, Game: Gamepad2 };
+const iconFor = (type: string) => typeIcons[type] || LayoutGrid;
+const linkLabel = (project: Project) => project.type === "Game" ? "Play the game" : project.type === "Mobile app" ? "Get the app" : "Visit website";
+const isLive = (project: Project) => /^https?:\/\//.test(project.liveUrl || "");
+
+function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const Icon = iconFor(project.type);
+  const tech = project.technologies || [];
+  return (
+    <article className="panel reveal group flex flex-col overflow-hidden transition-colors hover:border-primary/50">
+      <button type="button" onClick={onOpen} aria-label={`${project.title} details`} className="focus-ring relative block aspect-[16/10] w-full overflow-hidden rounded-t-lg bg-muted">
+        {project.imageUrl && <Image src={project.imageUrl} alt="" fill sizes="(max-width: 640px) 94vw, (max-width: 1024px) 46vw, 280px" className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]" />}
+        <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-2.5 py-1 text-xs font-medium"><Icon className="h-3 w-3" />{project.type || "Website"}</span>
+        {project.status && <span className={`absolute bottom-2 right-2 rounded px-2 py-1 text-xs font-semibold ${project.status === "Live" ? "bg-primary text-primary-foreground" : "bg-card/95 text-foreground"}`}>{project.status}</span>}
+      </button>
+      <div className="flex flex-1 flex-col p-3.5">
+        <h3 className="font-bold leading-snug">{project.title}</h3>
+        <p className="mt-1 text-[.8125rem] leading-relaxed text-muted-foreground">{project.description}</p>
+        <div className="mb-3.5 mt-3 flex flex-wrap gap-1.5">
+          {tech.slice(0, 3).map(name => <TechBadge key={name} name={name} compact />)}
+          {tech.length > 3 && <span className="px-1 py-0.5 text-xs font-medium text-muted-foreground" title={tech.slice(3).join(", ")}>+{tech.length - 3}</span>}
+        </div>
+        {isLive(project)
+          ? <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-auto h-9 w-full">{linkLabel(project)}<ArrowUpRight /></a>
+          : <button type="button" onClick={onOpen} className="btn btn-outline mt-auto h-9 w-full"><Eye />View details</button>}
+      </div>
+    </article>
+  );
+}
 
 export default function ProjectsSection({ showHeading = true }: { showHeading?: boolean }) {
   const { projects, home: { work } } = useSiteContent();
+  const [filter, setFilter] = useState("All");
+  const [open, setOpen] = useState<Project | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const types = useMemo(() => ["All", ...Array.from(new Set(projects.map(project => project.type).filter(Boolean)))], [projects]);
+  const matching = filter === "All" ? projects : projects.filter(project => project.type === filter);
+  // The home page keeps to featured work; every filter and the Work page show everything.
+  const visible = showHeading && filter === "All" ? projects.filter(project => project.featured).slice(0, 12) : matching;
+
+  function show(project: Project) { setOpen(project); setDialogOpen(true); }
+
   return (
-    <section id="work" className="section-space border-y border-border bg-card/35">
+    <section id="work" className="section">
       <div className="shell">
-        {showHeading && <div className="mb-14 flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
-          <div><p className="eyebrow">{work.eyebrow}</p><h2 className="display-title">{work.title}</h2></div>
-          <p className="max-w-md text-sm leading-6 text-muted-foreground sm:text-base">{work.description}</p>
+        {showHeading && <div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+          <div><p className="eyebrow">{work.eyebrow}</p><h2 className="title mt-1">{work.title}</h2></div>
+          <p className="text-sm text-muted-foreground">{work.description}</p>
         </div>}
 
-        <div className="space-y-6">
-          {projects.map((project, index) => {
-            const live = project.liveUrl && project.liveUrl !== "#";
-            return (
-              <motion.article key={project.id} initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} className="project-card group grid overflow-hidden rounded-[1.75rem] border border-border bg-card lg:grid-cols-[1.18fr_.82fr]">
-                <div className="relative min-h-[280px] overflow-hidden bg-stone-900 sm:min-h-[380px] lg:min-h-[440px]">
-                  <Image src={project.imageUrl} alt={`${project.title} interface preview`} fill sizes="(max-width: 1024px) 100vw, 58vw" className="project-image object-cover object-top transition-transform duration-700 ease-out" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/35 to-transparent" />
-                  <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-black/45 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] backdrop-blur">{labels[index] || project.category}</span>
-                </div>
-                <div className="flex flex-col justify-between p-6 sm:p-9 lg:p-10">
-                  <div>
-                    <div className="mb-7 flex items-center justify-between text-xs text-muted-foreground"><span>0{index + 1}</span><span>{project.category === "fullstack" ? "Full-stack collaboration" : "Frontend"}</span></div>
-                    <h3 className="font-[var(--font-manrope)] text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{project.title}</h3>
-                    <p className="mt-5 text-sm leading-7 text-muted-foreground">{project.description}</p>
-                    <div className="mt-7 flex flex-wrap gap-2">{project.technologies.slice(0, 5).map((tech) => <span key={tech} className="pill">{tech}</span>)}</div>
-                  </div>
-                  <div className="mt-9 border-t border-border pt-6">
-                    {live ? (
-                      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="focus-ring inline-flex items-center gap-2 rounded font-semibold text-primary transition hover:brightness-110">View live product <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></a>
-                    ) : (
-                      <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><LockKeyhole className="h-4 w-4" /> Private client platform</span>
-                    )}
-                  </div>
-                </div>
-              </motion.article>
-            );
+        <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter projects">
+          {types.map(type => {
+            const Icon = iconFor(type);
+            return <button key={type} type="button" aria-pressed={filter === type} onClick={() => setFilter(type)} className={`btn h-9 px-3 ${filter === type ? "btn-primary" : "btn-outline font-medium"}`}><Icon />{type}</button>;
           })}
         </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {visible.map(project => <ProjectCard key={project.id} project={project} onOpen={() => show(project)} />)}
+        </div>
+
+        {showHeading && <div className="mt-6 flex justify-center"><Link href="/work" className="btn btn-outline">See all {projects.length} projects<ArrowRight /></Link></div>}
       </div>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl gap-0 overflow-y-auto rounded-lg bg-card p-0 [&>button]:right-3 [&>button]:top-3 [&>button]:grid [&>button]:h-8 [&>button]:w-8 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:bg-card [&>button]:opacity-100">
+          {open && <>
+            <div className="relative aspect-[16/10] border-b border-border bg-muted">{open.imageUrl && <Image src={open.imageUrl} alt={`${open.title} website`} fill sizes="672px" className="object-cover object-top" />}</div>
+            <div className="p-5 sm:p-6">
+              <p className="text-sm font-semibold text-primary">{[open.type, open.status].filter(Boolean).join(" · ")}</p>
+              <DialogTitle className="mt-1 text-xl font-bold">{open.title}</DialogTitle>
+              <DialogDescription className="mt-2 text-[.9375rem] leading-relaxed text-muted-foreground">{open.longDescription || open.description}</DialogDescription>
+              <div className="mt-4 flex flex-wrap gap-2">{(open.technologies || []).map(name => <TechBadge key={name} name={name} />)}</div>
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                {isLive(open)
+                  ? <a href={open.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">{linkLabel(open)}<ArrowUpRight /></a>
+                  : open.status === "Private" && <span className="inline-flex h-10 items-center gap-2 text-sm text-muted-foreground"><LockKeyhole className="h-4 w-4" />Private client platform</span>}
+                <Link href="/contact" className="btn btn-outline">I want something similar</Link>
+              </div>
+            </div>
+          </>}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

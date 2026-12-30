@@ -1,14 +1,17 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
-import { ArrowUpRight, CheckCircle2, Mail, MapPin } from "lucide-react";
+import { CircleCheck, Mail, MapPin, Phone, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useSiteContent } from "@/components/site-content-provider";
+import { TechLogo } from "@/components/portfolio/tech-badge";
+import { whatsappLink } from "@/components/portfolio/whatsapp";
 
 export default function ContactSection({ showHeading = true }: { showHeading?: boolean }) {
-  const { site, home: { contact } } = useSiteContent();
+  const { site, services, home: { contact } } = useSiteContent();
   const [sending, setSending] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,41 +35,55 @@ export default function ContactSection({ showHeading = true }: { showHeading?: b
         subject: data.get("subject"), message: data.get("message"), to_email: site.email,
       }, publicKey);
       form.reset();
-      toast.success("Message sent — thank you!", { description: "I’ll get back to you as soon as possible." });
+      toast.success("Message sent. Thank you!", { description: "I'll get back to you as soon as possible." });
     } catch {
-      toast.error("The message couldn’t be sent.", { description: "Please email me directly instead." });
+      toast.error("The message couldn't be sent.", { description: "Please email me directly instead." });
     } finally { setSending(false); }
   }
 
-  return (
-    <section id="contact" className="section-space relative overflow-hidden border-t border-border bg-card/35">
-      <div className="absolute right-[-15%] top-0 h-[500px] w-[500px] rounded-full bg-primary/[0.06] blur-[120px]" />
-      <div className="shell relative">
-        <div className="grid gap-14 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
-          <div className={showHeading ? "" : "lg:pt-5"}>
-            <p className="eyebrow">{contact.eyebrow}</p>
-            {showHeading && <h2 className="display-title">{contact.title}<br /><span className="text-primary">{contact.accent}</span></h2>}
-            <p className="body-copy mt-7 max-w-md">{contact.description}</p>
-            <div className="mt-10 space-y-4 text-sm">
-              <a href={`mailto:${site.email}`} className="focus-ring flex items-center gap-3 rounded transition hover:text-primary"><Mail className="h-5 w-5 text-primary" />{site.email}</a>
-              <p className="flex items-center gap-3 text-muted-foreground"><MapPin className="h-5 w-5 text-primary" />{site.location}</p>
-              <p className="flex items-center gap-3 text-accent"><CheckCircle2 className="h-5 w-5" />{site.availability}</p>
-            </div>
-          </div>
+  function sendOnWhatsApp() {
+    const form = formRef.current;
+    if (!form) return;
+    // An email address is only needed for the email route.
+    for (const name of ["name", "message"]) {
+      const field = form.elements.namedItem(name) as HTMLInputElement;
+      if (!field.reportValidity()) return;
+    }
+    const data = new FormData(form);
+    window.open(whatsappLink(site.whatsapp, `Hi Asif, I'm ${data.get("name")}.\nProject: ${data.get("subject")}\n\n${data.get("message")}`), "_blank", "noopener,noreferrer");
+  }
 
-          <form onSubmit={handleSubmit} className="rounded-[1.75rem] border border-border bg-card p-6 sm:p-9">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <label className="text-sm font-medium">Your name<input required name="name" autoComplete="name" placeholder="Jane Smith" className="focus-ring mt-2 w-full rounded-xl border border-input bg-background/60 px-4 py-3.5 text-sm placeholder:text-muted-foreground/60" /></label>
-              <label className="text-sm font-medium">Work email<input required name="email" type="email" autoComplete="email" placeholder="jane@company.com" className="focus-ring mt-2 w-full rounded-xl border border-input bg-background/60 px-4 py-3.5 text-sm placeholder:text-muted-foreground/60" /></label>
-            </div>
-            <label className="mt-5 block text-sm font-medium">What can I help with?<input required name="subject" placeholder="A product website, dashboard, frontend build…" className="focus-ring mt-2 w-full rounded-xl border border-input bg-background/60 px-4 py-3.5 text-sm placeholder:text-muted-foreground/60" /></label>
-            <label className="mt-5 block text-sm font-medium">A few project details<textarea required name="message" rows={5} placeholder="Goals, timeline, current challenges and any useful links…" className="focus-ring mt-2 w-full resize-none rounded-xl border border-input bg-background/60 px-4 py-3.5 text-sm leading-6 placeholder:text-muted-foreground/60" /></label>
-            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs leading-5 text-muted-foreground">No spam. Your details are only used to reply.</p>
-              <button disabled={sending} className="focus-ring inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground transition hover:brightness-105 disabled:opacity-60">{sending ? "Sending…" : "Send inquiry"}<ArrowUpRight className="h-4 w-4" /></button>
-            </div>
-          </form>
+  return (
+    <section id="contact" className="section">
+      <div className="shell grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
+        <div>
+          {showHeading && <>
+            <p className="eyebrow">{contact.eyebrow}</p>
+            <h2 className="title mt-1">{contact.title} {contact.accent}</h2>
+            <p className="lede mb-6 mt-2">{contact.description}</p>
+          </>}
+          <ul className="space-y-3 text-sm">
+            <li className="flex items-center gap-3"><span className="icon-tile h-9 w-9"><Mail /></span><a href={`mailto:${site.email}`} className="focus-ring break-all rounded font-medium hover:text-primary">{site.email}</a></li>
+            {site.whatsapp && <li className="flex items-center gap-3"><span className="icon-tile h-9 w-9"><Phone /></span><span><a href={`tel:+${site.whatsapp.replace(/\D/g, "")}`} className="focus-ring rounded font-medium hover:text-primary">{site.whatsapp.replace(/\D/g, "").replace(/^880(?=1\d{9}$)/, "0")}</a><span className="block text-xs text-muted-foreground">Call or WhatsApp</span></span></li>}
+            <li className="flex items-center gap-3"><span className="icon-tile h-9 w-9"><MapPin /></span>{site.location}</li>
+            <li className="flex items-center gap-3"><span className="icon-tile h-9 w-9"><CircleCheck /></span>{site.availability}</li>
+          </ul>
         </div>
+
+        <form ref={formRef} onSubmit={handleSubmit} className="panel p-4 sm:p-5">
+          <div className="grid gap-3.5 sm:grid-cols-2">
+            <label className="text-sm font-medium">Your name<input required name="name" autoComplete="name" className="field mt-1.5" /></label>
+            <label className="text-sm font-medium">Email<input required name="email" type="email" autoComplete="email" className="field mt-1.5" /></label>
+          </div>
+          <label className="mt-3.5 block text-sm font-medium">What do you need?
+            <select name="subject" className="field mt-1.5 h-[42px]">{services.map(item => <option key={item.title}>{item.title}</option>)}<option>Something else</option></select>
+          </label>
+          <label className="mt-3.5 block text-sm font-medium">Project details<textarea required name="message" rows={4} placeholder="Your business, the pages you want, and any website you like" className="field mt-1.5 resize-y leading-relaxed" /></label>
+          <div className={`mt-4 grid gap-2.5 ${site.whatsapp ? "sm:grid-cols-2" : ""}`}>
+            <button disabled={sending} className="btn btn-primary h-11"><Send />{sending ? "Sending…" : "Send by email"}</button>
+            {site.whatsapp && <button type="button" onClick={sendOnWhatsApp} className="btn btn-whatsapp h-11"><TechLogo name="WhatsApp" className="[fill:currentColor]" />Send on WhatsApp</button>}
+          </div>
+        </form>
       </div>
     </section>
   );

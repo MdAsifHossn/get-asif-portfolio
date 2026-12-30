@@ -1,114 +1,325 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  BriefcaseBusiness, Check, ChevronLeft, ChevronRight, ExternalLink, FileText,
-  FolderKanban, GraduationCap, Home, LayoutDashboard, LogOut, Menu, Navigation,
-  Plus, Save, Settings2, Trash2, UserRound, Wrench, X,
+  ArrowDown, ArrowUp, BriefcaseBusiness, ChevronDown, CircleCheck, CircleAlert, ExternalLink, FileText, FolderKanban,
+  GraduationCap, Home, LayoutDashboard, LogOut, Menu, Moon, Navigation, PanelLeftClose, PanelLeftOpen, Plus, Save,
+  Settings2, Sun, Trash2, Wrench, X,
 } from "lucide-react";
+import { useTheme } from "next-themes";
+import LogoMark from "@/components/portfolio/logo";
+import TechBadge from "@/components/portfolio/tech-badge";
+import { techIcons } from "@/lib/tech-icons";
 import type { SiteContent } from "@/lib/site-content";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+type JsonObject = { [key: string]: JsonValue };
 type SectionKey = keyof SiteContent;
+type View = "overview" | SectionKey;
 
 const sectionMeta: Record<string, { label: string; description: string; icon: typeof Home }> = {
-  site: { label: "Site settings", description: "Identity, contact details and social links", icon: Settings2 },
-  navigation: { label: "Navigation", description: "Manage the links in your main menu", icon: Navigation },
-  home: { label: "Home page", description: "Hero, introduction, skills and contact sections", icon: Home },
-  pages: { label: "Inner pages", description: "About, work, services and contact page headers", icon: FileText },
-  services: { label: "Services", description: "Create and update service offerings", icon: Wrench },
-  projects: { label: "Projects", description: "Manage portfolio projects and links", icon: FolderKanban },
-  experiences: { label: "Experience", description: "Your employment history and responsibilities", icon: BriefcaseBusiness },
+  site: { label: "Site settings", description: "Name, contact details, WhatsApp and social links", icon: Settings2 },
+  navigation: { label: "Navigation", description: "Links in the main menu", icon: Navigation },
+  home: { label: "Home page", description: "Hero, process, skills, about and contact text", icon: Home },
+  pages: { label: "Inner pages", description: "Headings for work, services, about and contact", icon: FileText },
+  services: { label: "Services", description: "What you offer and what is included", icon: Wrench },
+  projects: { label: "Projects", description: "The websites shown in your portfolio", icon: FolderKanban },
+  experiences: { label: "Experience", description: "Companies, roles and responsibilities", icon: BriefcaseBusiness },
   education: { label: "Education", description: "Degrees, institutions and results", icon: GraduationCap },
 };
 
+/** Fields with a fixed set of values the site knows how to show. */
+const choices: Record<string, string[]> = { status: ["Live", "Preview", "Demo", "In development", "Private"] };
+const suggestions: Record<string, string[]> = { type: ["E-commerce", "Business", "Marketplace", "Education", "Web app", "Mobile app", "Game"] };
+const fieldHints: Record<string, string> = {
+  whatsapp: "Country code and number, for example 8801XXXXXXXXX. Leave empty to hide WhatsApp.",
+  imageUrl: "A path in /public/images or a full image URL. 1280 × 800 works best.",
+  featured: "Shown on the home page",
+  type: "Used as the project filter",
+};
+
 function title(key: string) {
-  return key.replace(/([A-Z])/g, " $1").replace(/^./, character => character.toUpperCase());
+  return key.replace(/Url$/, " URL").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, character => character.toUpperCase());
 }
+
+const isObject = (value: JsonValue | undefined): value is JsonObject => !!value && typeof value === "object" && !Array.isArray(value);
 
 function blankCopy(value: JsonValue): JsonValue {
   if (typeof value === "string") return "";
   if (typeof value === "number") return 0;
   if (typeof value === "boolean") return false;
   if (Array.isArray(value)) return [];
-  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, blankCopy(child)]));
+  if (isObject(value)) return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, key === "id" ? `item-${Date.now()}` : blankCopy(child)]));
   return null;
 }
 
-const controlClass = "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal text-slate-950 caret-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-cyan-600 focus:ring-4 focus:ring-cyan-100";
+const smallButton = "focus-ring grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-30";
 
-function Field({ name, value, onChange, depth = 0 }: { name: string; value: JsonValue; onChange: (value: JsonValue) => void; depth?: number }) {
-  if (Array.isArray(value)) {
-    return <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-3.5 sm:px-5">
-        <div><h3 className="text-sm font-semibold text-slate-900">{title(name)}</h3><p className="mt-0.5 text-xs text-slate-500">{value.length} {value.length === 1 ? "item" : "items"}</p></div>
-        <button type="button" onClick={() => onChange([...value, value.length ? blankCopy(value[0]) : ""])} className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"><Plus className="h-4 w-4" /> Add item</button>
+/** Technologies are edited as badges, exactly as visitors see them. */
+function TagList({ name, value, onChange }: { name: string; value: string[]; onChange: (value: string[]) => void }) {
+  const [draft, setDraft] = useState("");
+  function add() {
+    const next = draft.trim();
+    if (next && !value.includes(next)) onChange([...value, next]);
+    setDraft("");
+  }
+  return (
+    <div>
+      <p className="mb-1.5 text-sm font-medium">{title(name)}</p>
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-input bg-card p-2">
+        {value.map((tag, index) => (
+          <span key={`${tag}-${index}`} className="inline-flex items-center gap-0.5"><TechBadge name={tag} compact /><button type="button" aria-label={`Remove ${tag}`} onClick={() => onChange(value.filter((_, position) => position !== index))} className="focus-ring grid h-6 w-6 place-items-center rounded text-muted-foreground hover:text-destructive"><X className="h-3.5 w-3.5" /></button></span>
+        ))}
+        <input list="tech-options" value={draft} aria-label={`Add to ${title(name)}`} placeholder="Type a skill, press Enter" onChange={event => setDraft(event.target.value)} onBlur={add} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); add(); } }} className="h-7 min-w-[170px] flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground" />
       </div>
-      <div className="space-y-4 bg-slate-50/40 p-3 sm:p-5">{value.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">No items yet. Select “Add item” to create one.</p>}{value.map((item, index) => <div key={index} className="relative rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3"><p className="text-xs font-bold uppercase tracking-wider text-slate-500">{title(name)} {index + 1}</p><button type="button" aria-label="Remove item" onClick={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button></div>
-        <Field name="details" value={item} depth={depth + 1} onChange={next => onChange(value.map((current, itemIndex) => itemIndex === index ? next : current))} />
-      </div>)}</div>
-    </section>;
+    </div>
+  );
+}
+
+function ListField({ name, value, onChange, template }: { name: string; value: JsonValue[]; onChange: (value: JsonValue) => void; template?: JsonValue }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const sample = value[0] ?? template ?? "";
+  const textOnly = typeof sample === "string";
+
+  function move(from: number, to: number) {
+    const next = [...value];
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    onChange(next);
+    setOpen(null);
   }
+  function remove(index: number) { onChange(value.filter((_, position) => position !== index)); setOpen(null); }
+  function add() { onChange([...value, blankCopy(sample)]); setOpen(value.length); }
+  const replace = (index: number, next: JsonValue) => onChange(value.map((current, position) => position === index ? next : current));
 
-  if (value && typeof value === "object") {
-    const fields = Object.entries(value);
-    const content = <div className="grid gap-5 md:grid-cols-2">{fields.map(([key, child]) => <div key={key} className={typeof child === "object" ? "md:col-span-2" : ""}><Field name={key} value={child} depth={depth + 1} onChange={next => onChange({ ...value, [key]: next })} /></div>)}</div>;
-    if (name === "details") return content;
-    return <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"><div className="mb-5 border-b border-slate-100 pb-4"><h3 className="font-semibold text-slate-950">{title(name)}</h3><p className="mt-1 text-xs text-slate-500">Update the information in this section.</p></div>{content}</section>;
+  return (
+    <section>
+      <div className="mb-2.5 flex items-center justify-between gap-3">
+        <h3 className="text-sm font-bold">{title(name)} <span className="font-medium text-muted-foreground">({value.length})</span></h3>
+        <button type="button" onClick={add} className="btn btn-outline h-8 px-3 text-xs"><Plus />Add</button>
+      </div>
+      {value.length === 0 && <p className="rounded-lg border border-dashed border-input p-5 text-center text-sm text-muted-foreground">Nothing here yet. Select Add to create the first one.</p>}
+      <div className="space-y-2">
+        {value.map((item, index) => {
+          const tools = <div className="flex shrink-0 items-center">
+            <button type="button" aria-label="Move up" disabled={index === 0} onClick={() => move(index, index - 1)} className={smallButton}><ArrowUp className="h-4 w-4" /></button>
+            <button type="button" aria-label="Move down" disabled={index === value.length - 1} onClick={() => move(index, index + 1)} className={smallButton}><ArrowDown className="h-4 w-4" /></button>
+            <button type="button" aria-label="Remove" onClick={() => remove(index)} className={`${smallButton} hover:text-destructive`}><Trash2 className="h-4 w-4" /></button>
+          </div>;
+
+          if (textOnly || !isObject(item)) return <div key={index} className="flex items-center gap-1.5"><textarea rows={String(item).length > 90 ? 3 : 1} aria-label={`${title(name)} ${index + 1}`} value={String(item ?? "")} onChange={event => replace(index, event.target.value)} className="field resize-y" />{tools}</div>;
+
+          const heading = String(item.title || item.label || item.degree || item.company || `${title(name)} ${index + 1}`);
+          const detail = [item.type, item.status, item.role, item.href].filter(Boolean).join(" · ");
+          const expanded = open === index;
+          return (
+            <div key={index} className="overflow-hidden rounded-lg border border-border bg-card">
+              <div className="flex items-center gap-1 p-2">
+                <button type="button" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : index)} className="focus-ring flex min-w-0 flex-1 items-center gap-3 rounded p-1 text-left">
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${expanded ? "" : "-rotate-90"}`} />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- the URL can point anywhere */}
+                  {typeof item.imageUrl === "string" && item.imageUrl && <img src={item.imageUrl} alt="" className="h-10 w-16 shrink-0 rounded border border-border object-cover object-top" />}
+                  <span className="min-w-0"><span className="block truncate text-sm font-semibold">{heading}</span>{detail && <span className="block truncate text-xs text-muted-foreground">{detail}</span>}</span>
+                </button>
+                {tools}
+              </div>
+              {expanded && <div className="border-t border-border p-3.5 sm:p-4"><ObjectFields value={item} onChange={next => replace(index, next)} /></div>}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function ObjectFields({ value, onChange }: { value: JsonObject; onChange: (value: JsonValue) => void }) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      {Object.entries(value).filter(([key]) => key !== "id").map(([key, child]) => (
+        <div key={key} className={(child && typeof child === "object") || isLong(key, child) ? "md:col-span-2" : ""}>
+          <Field name={key} value={child} onChange={next => onChange({ ...value, [key]: next })} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function isLong(name: string, value: JsonValue) {
+  return typeof value === "string" && (value.length > 90 || /description|paragraph|summary|^text$|footerText/i.test(name));
+}
+
+function Field({ name, value, onChange }: { name: string; value: JsonValue; onChange: (value: JsonValue) => void }) {
+  if (Array.isArray(value)) {
+    if (name === "tech" || name === "technologies") return <TagList name={name} value={value as string[]} onChange={onChange} />;
+    return <ListField name={name} value={value} onChange={onChange} />;
   }
+  if (isObject(value)) return <fieldset className="rounded-lg border border-border p-3.5 sm:p-4"><legend className="px-1.5 text-sm font-bold">{title(name)}</legend><ObjectFields value={value} onChange={onChange} /></fieldset>;
 
-  if (typeof value === "boolean") return <label className="flex min-h-11 cursor-pointer items-center justify-between rounded-lg border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-800 shadow-sm"><span>{title(name)}</span><input type="checkbox" checked={value} onChange={event => onChange(event.target.checked)} className="h-4 w-4 accent-cyan-600" /></label>;
+  const hint = fieldHints[name];
+  if (typeof value === "boolean") return <label className="flex min-h-[42px] cursor-pointer items-center justify-between gap-3 rounded-lg border border-input bg-card px-3 text-sm font-medium md:mt-[26px]"><span>{hint || title(name)}</span><input type="checkbox" checked={value} onChange={event => onChange(event.target.checked)} className="h-4 w-4 accent-[hsl(var(--primary))]" /></label>;
 
-  const long = typeof value === "string" && (value.length > 90 || /description|paragraph|summary|text/i.test(name));
-  return <label className="block text-sm font-medium text-slate-800"><span className="mb-2 block">{title(name)}</span>{long ? <textarea rows={4} value={String(value ?? "")} onChange={event => onChange(event.target.value)} className={`${controlClass} resize-y leading-6`} /> : <input type={typeof value === "number" ? "number" : "text"} value={String(value ?? "")} onChange={event => onChange(typeof value === "number" ? Number(event.target.value) : event.target.value)} className={controlClass} />}</label>;
+  const text = String(value ?? "");
+  let control;
+  if (choices[name]) control = <select value={text} onChange={event => onChange(event.target.value)} className="field h-[42px]">{Array.from(new Set([...choices[name], text])).map(option => <option key={option} value={option}>{option || "Not set"}</option>)}</select>;
+  else if (isLong(name, value)) control = <textarea rows={3} value={text} onChange={event => onChange(event.target.value)} className="field resize-y leading-relaxed" />;
+  else control = <input type={typeof value === "number" ? "number" : "text"} list={suggestions[name] ? `${name}-options` : undefined} value={text} onChange={event => onChange(typeof value === "number" ? Number(event.target.value) : event.target.value)} className="field" />;
+
+  return (
+    <label className="block text-sm font-medium">
+      <span className="mb-1.5 block">{title(name)}</span>{control}
+      {suggestions[name] && <datalist id={`${name}-options`}>{suggestions[name].map(option => <option key={option} value={option} />)}</datalist>}
+      {hint && <span className="mt-1 block text-xs font-normal text-muted-foreground">{hint}</span>}
+    </label>
+  );
+}
+
+function Overview({ content, onOpen }: { content: SiteContent; onOpen: (section: SectionKey) => void }) {
+  const skills = new Set(content.home.skills.capabilities.flatMap(group => group.tech));
+  const numbers = [
+    { label: "Projects", value: content.projects.length, section: "projects" as const },
+    { label: "Live websites", value: content.projects.filter(project => project.status === "Live").length, section: "projects" as const },
+    { label: "Services", value: content.services.length, section: "services" as const },
+    { label: "Skills", value: skills.size, section: "home" as const },
+  ];
+  return (
+    <div className="space-y-8">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {numbers.map(item => <button key={item.label} type="button" onClick={() => onOpen(item.section)} className="panel focus-ring p-4 text-left transition-colors hover:border-primary/50"><span className="block text-2xl font-bold tabular-nums">{item.value}</span><span className="text-sm text-muted-foreground">{item.label}</span></button>)}
+      </div>
+      <section>
+        <h2 className="mb-3 font-bold">Edit your website</h2>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {(Object.keys(sectionMeta) as SectionKey[]).map(key => { const meta = sectionMeta[key]; return <button key={key} type="button" onClick={() => onOpen(key)} className="panel focus-ring flex items-start gap-3 p-4 text-left transition-colors hover:border-primary/50"><span className="icon-tile h-9 w-9"><meta.icon /></span><span><span className="block text-sm font-bold">{meta.label}</span><span className="mt-0.5 block text-[.8125rem] leading-snug text-muted-foreground">{meta.description}</span></span></button>; })}
+        </div>
+      </section>
+      <section>
+        <div className="mb-3 flex items-center justify-between"><h2 className="font-bold">Projects on your site</h2><button type="button" onClick={() => onOpen("projects")} className="btn btn-outline h-8 px-3 text-xs">Manage projects</button></div>
+        <ul className="panel divide-y divide-border">
+          {content.projects.map(project => (
+            <li key={project.id} className="flex items-center gap-3 p-2.5">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the URL can point anywhere */}
+              {project.imageUrl && <img src={project.imageUrl} alt="" className="h-10 w-16 shrink-0 rounded border border-border object-cover object-top" />}
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{project.title}</span><span className="block truncate text-xs text-muted-foreground">{project.type}{project.featured ? " · On home page" : ""}</span></span>
+              <span className={`rounded px-2 py-1 text-xs font-semibold ${project.status === "Live" ? "bg-secondary text-primary" : "bg-muted text-muted-foreground"}`}>{project.status || "Not set"}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
 }
 
 export default function AdminDashboard({ initialContent }: { initialContent: SiteContent }) {
   const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
   const [content, setContent] = useState<SiteContent>(initialContent);
-  const [active, setActive] = useState<SectionKey>("site");
+  const [published, setPublished] = useState<SiteContent>(initialContent);
+  const [active, setActive] = useState<View>("overview");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
-  const sections = useMemo(() => Object.keys(content) as SectionKey[], [content]);
-  const meta = sectionMeta[String(active)] || { label: title(String(active)), description: "Edit and publish this section", icon: FileText };
+  const dirty = content !== published;
+  const sections = useMemo(() => Object.keys(sectionMeta).filter(key => key in content) as SectionKey[], [content]);
+  const meta = active === "overview" ? { label: "Overview", description: "Everything on your website at a glance", icon: LayoutDashboard } : sectionMeta[active];
 
-  function chooseSection(section: SectionKey) { setActive(section); setMobileOpen(false); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  function open(view: View) { setActive(view); setMobileOpen(false); window.scrollTo({ top: 0 }); }
 
   async function save() {
-    setSaving(true); setStatus("");
-    const response = await fetch("/api/admin/content", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(content) });
-    const result = await response.json();
-    setStatus(response.ok ? `Published at ${new Date(result.savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : result.error || "Save failed");
-    setSaving(false); if (response.ok) router.refresh();
+    const snapshot = content;
+    setSaving(true); setStatus(null);
+    try {
+      const response = await fetch("/api/admin/content", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(snapshot) });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok) {
+        setPublished(snapshot);
+        setStatus({ ok: true, text: `Published at ${new Date(result.savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` });
+        router.refresh();
+      } else setStatus({ ok: false, text: response.status === 401 ? "Your session ended. Sign in again in a new tab, then save." : result.error || "Couldn't save. Try again." });
+    } catch { setStatus({ ok: false, text: "Couldn't reach the server. Check your connection and try again." }); }
+    setSaving(false);
   }
 
-  async function logout() { await fetch("/api/admin/logout", { method: "POST" }); router.replace("/admin/login"); router.refresh(); }
+  async function logout() {
+    if (dirty && !window.confirm("You have unpublished changes. Log out and lose them?")) return;
+    setPublished(content);
+    await fetch("/api/admin/logout", { method: "POST" });
+    router.replace("/admin/login"); router.refresh();
+  }
 
-  const sidebar = <aside className={`flex h-full flex-col border-r border-slate-800 bg-slate-950 text-slate-200 transition-[width] duration-200 ${collapsed ? "w-[76px]" : "w-[272px]"}`}>
-    <div className="flex h-16 items-center gap-3 border-b border-slate-800 px-4"><div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cyan-400 font-black text-slate-950">A</div>{!collapsed && <div className="min-w-0"><p className="truncate text-sm font-bold text-white">Asif Portfolio</p><p className="truncate text-xs text-slate-400">Content management</p></div>}</div>
-    <div className="flex-1 overflow-y-auto p-3">{!collapsed && <p className="mb-2 px-2 text-[10px] font-bold uppercase tracking-[.2em] text-slate-500">Website content</p>}<nav className="space-y-1">{sections.map(section => { const item = sectionMeta[String(section)] || { label: title(String(section)), icon: FileText }; const Icon = item.icon; return <button key={section} onClick={() => chooseSection(section)} title={collapsed ? item.label : undefined} className={`flex h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium transition ${active === section ? "bg-cyan-400 text-slate-950" : "text-slate-300 hover:bg-slate-800 hover:text-white"}`}><Icon className="h-[18px] w-[18px] shrink-0" />{!collapsed && <span className="truncate">{item.label}</span>}</button>; })}</nav></div>
-    <div className="border-t border-slate-800 p-3"><div className={`mb-2 flex items-center gap-3 rounded-lg bg-slate-900 p-2.5 ${collapsed ? "justify-center" : ""}`}><div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-700"><UserRound className="h-4 w-4" /></div>{!collapsed && <div className="min-w-0"><p className="truncate text-xs font-semibold text-white">Administrator</p><p className="truncate text-[11px] text-slate-400">Secure session</p></div>}</div><button onClick={logout} title={collapsed ? "Logout" : undefined} className={`flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-slate-400 transition hover:bg-red-500/10 hover:text-red-300 ${collapsed ? "justify-center" : ""}`}><LogOut className="h-4 w-4 shrink-0" />{!collapsed && "Logout"}</button></div>
-  </aside>;
+  function sidebar(compact: boolean) {
+    const item = (view: View, label: string, Icon: typeof Home) => <button key={view} type="button" onClick={() => open(view)} title={compact ? label : undefined} aria-label={label} aria-current={active === view ? "page" : undefined} className={`focus-ring flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${compact ? "justify-center" : ""} ${active === view ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}><Icon className="h-[18px] w-[18px] shrink-0" />{!compact && <span className="truncate">{label}</span>}</button>;
+    return (
+      <aside className={`flex h-full flex-col border-r border-border bg-card ${compact ? "w-[68px]" : "w-[232px]"}`}>
+        <div className={`flex h-14 items-center gap-2.5 border-b border-border px-4 ${compact ? "justify-center" : ""}`}><LogoMark />{!compact && <span className="truncate text-sm font-bold">Portfolio admin</span>}</div>
+        <nav aria-label="Dashboard" className="flex-1 space-y-1 overflow-y-auto p-2.5">
+          {item("overview", "Overview", LayoutDashboard)}
+          {sections.map(section => item(section, sectionMeta[section].label, sectionMeta[section].icon))}
+        </nav>
+        <div className="border-t border-border p-2.5"><button type="button" onClick={logout} aria-label="Log out" title={compact ? "Log out" : undefined} className={`focus-ring flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive ${compact ? "justify-center" : ""}`}><LogOut className="h-[18px] w-[18px] shrink-0" />{!compact && "Log out"}</button></div>
+      </aside>
+    );
+  }
 
-  return <main className="min-h-screen bg-slate-100 font-sans text-slate-950">
-    <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">{sidebar}<button onClick={() => setCollapsed(value => !value)} aria-label="Toggle sidebar" className="absolute -right-3 top-20 grid h-7 w-7 place-items-center rounded-full border border-slate-300 bg-white text-slate-600 shadow-md">{collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}</button></div>
-    {mobileOpen && <div className="fixed inset-0 z-50 lg:hidden"><button className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setMobileOpen(false)} aria-label="Close menu" /><div className="relative h-full w-[280px]">{sidebar}<button onClick={() => setMobileOpen(false)} className="absolute right-3 top-4 grid h-8 w-8 place-items-center rounded-lg bg-slate-800"><X className="h-4 w-4" /></button></div></div>}
+  return (
+    <main className="min-h-screen">
+      <datalist id="tech-options">{Object.keys(techIcons).filter(name => name !== "WhatsApp").map(name => <option key={name} value={name} />)}</datalist>
+      <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">{sidebar(collapsed)}</div>
+      {mobileOpen && <div className="fixed inset-0 z-50 lg:hidden"><button type="button" className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} aria-label="Close menu" /><div className="relative h-full w-[232px]">{sidebar(false)}</div></div>}
 
-    <div className={`min-h-screen transition-[padding] duration-200 ${collapsed ? "lg:pl-[76px]" : "lg:pl-[272px]"}`}>
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
-        <div className="flex items-center gap-3"><button onClick={() => setMobileOpen(true)} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-300 lg:hidden" aria-label="Open menu"><Menu className="h-4 w-4" /></button><div className="flex items-center gap-2 text-sm"><LayoutDashboard className="h-4 w-4 text-slate-400" /><span className="hidden text-slate-500 sm:inline">Dashboard</span><span className="hidden text-slate-300 sm:inline">/</span><span className="font-semibold text-slate-900">{meta.label}</span></div></div>
-        <div className="flex items-center gap-2">{status && <span className={`hidden items-center gap-1.5 text-xs font-semibold sm:flex ${status.startsWith("Published") ? "text-emerald-700" : "text-red-600"}`}>{status.startsWith("Published") && <Check className="h-4 w-4" />}{status}</span>}<a href="/" target="_blank" className="hidden h-9 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 md:inline-flex">View site <ExternalLink className="h-3.5 w-3.5" /></a><button onClick={save} disabled={saving} className="inline-flex h-9 items-center gap-2 rounded-lg bg-slate-950 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60"><Save className="h-4 w-4" />{saving ? "Saving…" : "Save & publish"}</button></div>
-      </header>
+      <div className={collapsed ? "lg:pl-[68px]" : "lg:pl-[232px]"}>
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <button type="button" onClick={() => setMobileOpen(true)} className="btn btn-outline h-9 w-9 px-0 lg:hidden" aria-label="Open menu"><Menu /></button>
+            <button type="button" onClick={() => setCollapsed(value => !value)} className={`${smallButton} hidden lg:grid`} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}</button>
+            <span className="hidden truncate text-sm text-muted-foreground sm:block" aria-live="polite">{dirty ? "Unpublished changes" : "All changes published"}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")} className="btn btn-outline h-9 w-9 px-0" aria-label="Toggle color theme">{mounted && (resolvedTheme === "dark" ? <Sun /> : <Moon />)}</button>
+            <a href="/" target="_blank" className="btn btn-outline h-9 px-3" aria-label="View site"><ExternalLink /><span className="hidden sm:inline">View site</span></a>
+            <button type="button" onClick={save} disabled={saving || !dirty} className="btn btn-primary h-9 px-3.5"><Save />{saving ? "Publishing…" : "Publish"}</button>
+          </div>
+        </header>
 
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="mb-6"><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[.15em] text-cyan-700"><meta.icon className="h-4 w-4" /> Content editor</div><h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{meta.label}</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{meta.description}. Changes remain private until you select “Save & publish”.</p></div>
-        {status && <div className={`mb-5 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium sm:hidden ${status.startsWith("Published") ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-red-200 bg-red-50 text-red-700"}`}>{status.startsWith("Published") && <Check className="h-4 w-4" />}{status}</div>}
-        <Field name={String(active)} value={content[active] as unknown as JsonValue} onChange={value => setContent(current => ({ ...current, [active]: value }))} />
+        <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+          <h1 className="text-2xl font-bold tracking-tight">{meta.label}</h1>
+          <p className="mb-6 mt-1 text-sm text-muted-foreground">{meta.description}</p>
+          {status && <p role="status" className={`mb-5 flex items-center gap-2 rounded-lg border bg-card px-3.5 py-2.5 text-sm font-medium ${status.ok ? "border-primary/40 text-primary" : "border-destructive/50 text-destructive"}`}>{status.ok ? <CircleCheck className="h-4 w-4 shrink-0" /> : <CircleAlert className="h-4 w-4 shrink-0" />}{status.text}</p>}
+          {active === "overview"
+            ? <Overview content={content} onOpen={open} />
+            : <EditorSection key={active} name={active} value={content[active] as unknown as JsonValue} onChange={value => setContent(current => ({ ...current, [active]: value }))} />}
+        </div>
       </div>
+    </main>
+  );
+}
+
+function EditorSection({ name, value, onChange }: { name: string; value: JsonValue; onChange: (value: JsonValue) => void }) {
+  if (isObject(value)) {
+    // Sections made only of groups (home, pages) get one tab per group instead of one very long form.
+    const groups = Object.keys(value);
+    if (groups.every(key => isObject(value[key]))) return <TabbedGroups value={value} onChange={onChange} />;
+    return <div className="panel p-4 sm:p-5"><ObjectFields value={value} onChange={onChange} /></div>;
+  }
+  return <Field name={name} value={value} onChange={onChange} />;
+}
+
+function TabbedGroups({ value, onChange }: { value: JsonObject; onChange: (value: JsonValue) => void }) {
+  const [tab, setTab] = useState(Object.keys(value)[0]);
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Page sections">{Object.keys(value).map(key => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={`btn h-9 px-3 ${tab === key ? "btn-primary" : "btn-outline font-medium"}`}>{title(key)}</button>)}</div>
+      <div className="panel p-4 sm:p-5"><ObjectFields key={tab} value={value[tab] as JsonObject} onChange={next => onChange({ ...value, [tab]: next })} /></div>
     </div>
-  </main>;
+  );
 }
