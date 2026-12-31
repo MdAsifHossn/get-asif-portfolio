@@ -10,6 +10,7 @@ import MobileTabBar from "@/components/portfolio/mobile-tab-bar";
 import WhatsAppButton from "@/components/portfolio/whatsapp";
 import { SiteContentProvider } from "@/components/site-content-provider";
 import { getSiteContent } from "@/lib/content-repository";
+import { themeCss } from "@/lib/themes";
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const siteUrl = "https://getasif.netlify.app";
@@ -49,10 +50,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const content = await getSiteContent();
   return (
     <html lang="en" suppressHydrationWarning>
+      <head><style id="site-theme" dangerouslySetInnerHTML={{ __html: themeCss(content.theme.preset) }} /></head>
       <body className={figtree.variable}>
         <Script id="person-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <SiteContentProvider content={content}>
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
+          <ThemeProvider attribute="class" defaultTheme={content.theme.mode === "dark" ? "dark" : "light"} enableSystem={false} disableTransitionOnChange>
             <PortfolioNavigation />
             {children}
             <PortfolioFooter />

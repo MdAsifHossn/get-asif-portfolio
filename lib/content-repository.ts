@@ -47,8 +47,10 @@ export async function getSiteContent(): Promise<SiteContent> {
   }
 }
 
-export async function saveSiteContent(content: SiteContent) {
+export async function saveSiteContent(submitted: SiteContent) {
   const db = await getDatabase();
+  // Sections that match the defaults are left out, so they keep following the code (a new project, for example).
+  const content = Object.fromEntries(Object.entries(submitted).filter(([key, value]) => !sameValue(value, defaultSiteContent[key as keyof SiteContent])));
   await db.collection("siteContent").updateOne(
     { _id: DOCUMENT_ID as never },
     { $set: { content, schemaVersion: SCHEMA_VERSION, updatedAt: new Date() }, $setOnInsert: { createdAt: new Date() } },

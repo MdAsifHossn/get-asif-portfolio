@@ -4,13 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowDown, ArrowUp, BriefcaseBusiness, ChevronDown, CircleCheck, CircleAlert, ExternalLink, FileText, FolderKanban,
-  GraduationCap, Home, LayoutDashboard, LogOut, Menu, Moon, Navigation, PanelLeftClose, PanelLeftOpen, Plus, Save,
+  GraduationCap, Home, LayoutDashboard, LogOut, Menu, Moon, Navigation, Palette, PanelLeftClose, PanelLeftOpen, Plus, Save,
   Settings2, Sun, Trash2, Wrench, X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import LogoMark from "@/components/portfolio/logo";
+import ThemePicker, { type ThemeSettings } from "@/components/admin/theme-picker";
 import TechBadge from "@/components/portfolio/tech-badge";
 import { techIcons } from "@/lib/tech-icons";
+import { themeCss } from "@/lib/themes";
 import type { SiteContent } from "@/lib/site-content";
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
@@ -19,6 +21,7 @@ type SectionKey = keyof SiteContent;
 type View = "overview" | SectionKey;
 
 const sectionMeta: Record<string, { label: string; description: string; icon: typeof Home }> = {
+  theme: { label: "Theme", description: "Colours of your website, light or dark", icon: Palette },
   site: { label: "Site settings", description: "Name, contact details, WhatsApp and social links", icon: Settings2 },
   navigation: { label: "Navigation", description: "Links in the main menu", icon: Navigation },
   home: { label: "Home page", description: "Hero, process, skills, about and contact text", icon: Home },
@@ -234,6 +237,12 @@ export default function AdminDashboard({ initialContent }: { initialContent: Sit
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
+  function changeTheme(theme: ThemeSettings) {
+    // Also switch this browser, so the choice is visible here and on the site.
+    if (theme.mode !== content.theme.mode) setTheme(theme.mode);
+    setContent(current => ({ ...current, theme }));
+  }
+
   function open(view: View) { setActive(view); setMobileOpen(false); window.scrollTo({ top: 0 }); }
 
   async function save() {
@@ -274,6 +283,8 @@ export default function AdminDashboard({ initialContent }: { initialContent: Sit
 
   return (
     <main className="min-h-screen">
+      {/* Tries the selected theme here before it is published. */}
+      <style dangerouslySetInnerHTML={{ __html: themeCss(content.theme.preset) }} />
       <datalist id="tech-options">{Object.keys(techIcons).filter(name => name !== "WhatsApp").map(name => <option key={name} value={name} />)}</datalist>
       <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">{sidebar(collapsed)}</div>
       {mobileOpen && <div className="fixed inset-0 z-50 lg:hidden"><button type="button" className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} aria-label="Close menu" /><div className="relative h-full w-[232px]">{sidebar(false)}</div></div>}
@@ -298,6 +309,7 @@ export default function AdminDashboard({ initialContent }: { initialContent: Sit
           {status && <p role="status" className={`mb-5 flex items-center gap-2 rounded-lg border bg-card px-3.5 py-2.5 text-sm font-medium ${status.ok ? "border-primary/40 text-primary" : "border-destructive/50 text-destructive"}`}>{status.ok ? <CircleCheck className="h-4 w-4 shrink-0" /> : <CircleAlert className="h-4 w-4 shrink-0" />}{status.text}</p>}
           {active === "overview"
             ? <Overview content={content} onOpen={open} />
+            : active === "theme" ? <ThemePicker value={content.theme} live={published.theme} onChange={changeTheme} />
             : <EditorSection key={active} name={active} value={content[active] as unknown as JsonValue} onChange={value => setContent(current => ({ ...current, [active]: value }))} />}
         </div>
       </div>

@@ -1,6 +1,8 @@
 import { education, experiences, personalInfo, projects } from "@/lib/portfolio-data";
 
 export const defaultSiteContent = {
+  /** preset is an id from lib/themes.ts; mode is what new visitors see, "light" or "dark". */
+  theme: { preset: "forest", mode: "light" },
   site: {
     name: personalInfo.name,
     role: "Web Developer",

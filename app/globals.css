@@ -2,33 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: 80 24% 96%; --foreground: 160 24% 10%;
-  --card: 0 0% 100%; --card-foreground: 160 24% 10%;
-  --popover: 0 0% 100%; --popover-foreground: 160 24% 10%;
-  --primary: 161 62% 25%; --primary-foreground: 0 0% 100%;
-  --secondary: 140 24% 91%; --secondary-foreground: 161 50% 18%;
-  --muted: 90 16% 92%; --muted-foreground: 155 9% 36%;
-  --accent: 140 24% 91%; --accent-foreground: 161 50% 18%;
-  --tint: 138 28% 90%;
-  --destructive: 0 68% 46%; --destructive-foreground: 0 0% 100%;
-  --border: 100 14% 85%; --input: 100 14% 80%; --ring: 161 62% 30%;
-  --radius: .4rem;
-  --tab-bar: calc(3.75rem + env(safe-area-inset-bottom, 0px));
-}
+/* Colours and corner radius come from lib/themes.ts, chosen in the dashboard. */
+:root { --tab-bar: calc(3.75rem + env(safe-area-inset-bottom, 0px)); }
 @media (min-width: 768px) { :root { --tab-bar: 0px; } }
-.dark {
-  --background: 160 18% 7%; --foreground: 90 18% 93%;
-  --card: 160 16% 10%; --card-foreground: 90 18% 93%;
-  --popover: 160 16% 10%; --popover-foreground: 90 18% 93%;
-  --primary: 156 48% 58%; --primary-foreground: 160 40% 7%;
-  --secondary: 158 20% 16%; --secondary-foreground: 130 26% 86%;
-  --muted: 160 14% 14%; --muted-foreground: 120 8% 66%;
-  --accent: 158 20% 16%; --accent-foreground: 130 26% 86%;
-  --tint: 160 22% 11%;
-  --destructive: 0 70% 62%; --destructive-foreground: 0 0% 8%;
-  --border: 158 12% 19%; --input: 158 12% 25%; --ring: 156 48% 58%;
-}
 
 * { border-color: hsl(var(--border)); }
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
